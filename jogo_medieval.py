@@ -2,6 +2,9 @@ import streamlit as st
 import streamlit.components.v1 as components
 import random
 import time
+import sqlite3
+import os
+from datetime import datetime
 
 # ============================================================
 # CONFIGURAÇÃO DA PÁGINA
@@ -12,6 +15,100 @@ st.set_page_config(
     layout="centered",
     initial_sidebar_state="collapsed"
 )
+
+# ============================================================
+# BANCO DE DADOS — RANKING & ESTATÍSTICAS (SQLite)
+# ============================================================
+try:
+    DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dark_castle_stats.db")
+except NameError:
+    DB_PATH = "dark_castle_stats.db"
+
+def init_db():
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS runs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                player_name TEXT NOT NULL,
+                hero_class TEXT NOT NULL,
+                result TEXT NOT NULL,
+                floor_reached INTEGER NOT NULL,
+                hits_used INTEGER NOT NULL,
+                adjusted_hits REAL NOT NULL,
+                total_kills INTEGER NOT NULL,
+                gold_earned INTEGER NOT NULL,
+                relics_count INTEGER NOT NULL,
+                created_at TEXT NOT NULL
+            )
+        """)
+        conn.commit()
+
+def save_run(player_name: str, hero_class: str, result: str, floor_reached: int,
+             hits_used: int, adjusted_hits: float, total_kills: int,
+             gold_earned: int, relics_count: int):
+    clean_name = (player_name or "Lutador Sem Nome").strip()[:22] or "Lutador Sem Nome"
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.execute("""
+            INSERT INTO runs (
+                player_name, hero_class, result, floor_reached, hits_used,
+                adjusted_hits, total_kills, gold_earned, relics_count, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            clean_name, hero_class, result, floor_reached, hits_used,
+            round(adjusted_hits, 2), total_kills, gold_earned, relics_count,
+            datetime.now().strftime("%d/%m/%Y %H:%M")
+        ))
+        conn.commit()
+
+def get_ranking(class_filter: str = "Todas", limit: int = 10):
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.row_factory = sqlite3.Row
+        if class_filter == "Todas":
+            rows = conn.execute("""
+                SELECT player_name, hero_class, hits_used, adjusted_hits,
+                       total_kills, relics_count, created_at
+                FROM runs
+                WHERE result = 'victory'
+                ORDER BY adjusted_hits ASC, hits_used ASC, id ASC
+                LIMIT ?
+            """, (limit,)).fetchall()
+        else:
+            rows = conn.execute("""
+                SELECT player_name, hero_class, hits_used, adjusted_hits,
+                       total_kills, relics_count, created_at
+                FROM runs
+                WHERE result = 'victory' AND hero_class = ?
+                ORDER BY adjusted_hits ASC, hits_used ASC, id ASC
+                LIMIT ?
+            """, (class_filter, limit)).fetchall()
+    return [dict(r) for r in rows]
+
+def get_global_stats():
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.row_factory = sqlite3.Row
+        summary = dict(conn.execute("""
+            SELECT
+                COUNT(*) AS total_runs,
+                SUM(CASE WHEN result = 'victory' THEN 1 ELSE 0 END) AS victories,
+                COALESCE(SUM(total_kills), 0) AS all_kills,
+                MIN(CASE WHEN result = 'victory' THEN adjusted_hits END) AS best_score,
+                MIN(CASE WHEN result = 'victory' THEN hits_used END) AS best_raw
+            FROM runs
+        """).fetchone())
+        per_class = [dict(r) for r in conn.execute("""
+            SELECT
+                hero_class,
+                COUNT(*) AS runs,
+                SUM(CASE WHEN result = 'victory' THEN 1 ELSE 0 END) AS wins,
+                MIN(CASE WHEN result = 'victory' THEN hits_used END) AS best_hits,
+                MIN(CASE WHEN result = 'victory' THEN adjusted_hits END) AS best_adj
+            FROM runs
+            GROUP BY hero_class
+        """).fetchall()]
+    return summary, {row["hero_class"]: row for row in per_class}
+
+init_db()
+
 
 # ============================================================
 # CSS GLOBAL — DARK SHONEN / MANGÁ BRUTAL
@@ -43,7 +140,19 @@ html, body, [data-testid="stAppViewContainer"] {
 
 #MainMenu, footer, header, [data-testid="stToolbar"],
 [data-testid="stDecoration"], [data-testid="stStatusWidget"] { display: none !important; }
-[data-testid="block-container"] { padding: 1.2rem 1rem 3rem; max-width: 840px; margin: auto; }
+[data-testid="block-container"] { padding: 1rem 1rem 3rem; max-width: 840px; margin: auto; }
+
+/* ── INPUTS & SELECTS ── */
+div[data-testid="stTextInput"] input {
+  background: #0e0a15 !important; color: #fff !important;
+  border: 2px solid #f5c542 !important; border-radius: 3px !important;
+  font-family: 'Rajdhani', sans-serif !important; font-weight: 700 !important;
+  font-size: .98rem !important; box-shadow: 3px 3px 0 #000 !important;
+}
+div[data-testid="stTextInput"] label {
+  color: var(--gold-lt) !important; font-family: 'Cinzel Decorative', serif !important;
+  font-size: .78rem !important; letter-spacing: .1em !important;
+}
 
 /* ── TABS ── */
 .stTabs [data-baseweb="tab-list"] {
@@ -122,9 +231,9 @@ div[data-testid="stButton"] > button:disabled {
 .castle-jp {
   font-family: 'Noto Sans JP', sans-serif; font-weight: 900; font-size: .85rem;
   letter-spacing: .45em; text-align: center; color: var(--crimson);
-  text-shadow: 0 0 12px rgba(255,30,66,.6); margin: 4px 0 18px;
+  text-shadow: 0 0 12px rgba(255,30,66,.6); margin: 4px 0 14px;
 }
-.floor-wrapper { text-align: center; margin-bottom: 14px; }
+.floor-wrapper { text-align: center; margin-bottom: 12px; }
 .floor-badge {
   display: inline-flex; align-items: center; gap: 10px;
   background: linear-gradient(110deg, #16101e, #2a1020);
@@ -136,6 +245,42 @@ div[data-testid="stButton"] > button:disabled {
   font-weight: 900; font-size: 1rem; letter-spacing: .14em; color: #fff;
 }
 .floor-jp-tag { color: var(--gold) !important; font-family: 'Noto Sans JP', sans-serif !important; font-size: .78rem !important; }
+
+/* ── RANKING & ESTATÍSTICAS NO MENU ── */
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px;
+}
+.kpi-box {
+  background: linear-gradient(145deg, #171022, #0d0814);
+  border: 2px solid #352445; border-top: 3px solid var(--crimson);
+  padding: 10px 8px; text-align: center; box-shadow: 4px 4px 0 #000;
+}
+.kpi-val { font-family: 'Cinzel Decorative', serif; font-size: 1.15rem; font-weight: 900; color: var(--gold-lt); }
+.kpi-lbl { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-top: 2px; }
+
+.rank-table {
+  width: 100%; border-collapse: collapse; margin-top: 8px; font-size: .82rem;
+  background: #0d0914; border: 2px solid #352445; box-shadow: 5px 5px 0 #000;
+}
+.rank-table th {
+  background: linear-gradient(90deg, #2a0d1c, #180c24); color: var(--gold-lt);
+  font-family: 'Cinzel Decorative', serif; font-size: .7rem; letter-spacing: .08em;
+  padding: 9px 8px; text-align: left; border-bottom: 2px solid var(--crimson);
+}
+.rank-table td {
+  padding: 8px; border-bottom: 1px solid rgba(255,255,255,.06); color: #ece2f5;
+}
+.rank-table tr.top1 td { background: rgba(245, 197, 66, .12); color: #fff; font-weight: 700; }
+.rank-table tr.top2 td { background: rgba(200, 210, 225, .08); }
+.rank-table tr.top3 td { background: rgba(205, 127, 50, .09); }
+.score-pill {
+  display: inline-block; background: rgba(255, 30, 66, .2); border: 1px solid var(--crimson);
+  color: #fff; padding: 1px 8px; font-weight: 700; transform: skewX(-10deg);
+}
+.balance-note {
+  font-size: .76rem; color: #b5a6c4; background: #100b18;
+  border-left: 3px solid var(--cyan); padding: 8px 12px; margin-top: 10px;
+}
 
 /* ── HUD HERÓI ── */
 .hero-hud {
@@ -149,13 +294,18 @@ div[data-testid="stButton"] > button:disabled {
   box-shadow: 6px 6px 0 #000, inset 0 0 30px rgba(255, 30, 66, .25);
 }
 .hero-name {
-  font-family: 'Cinzel Decorative', serif; font-size: .95rem; font-weight: 900;
-  color: #fff; letter-spacing: .08em; text-shadow: 2px 2px 0 #000;
+  font-family: 'Cinzel Decorative', serif; font-size: .92rem; font-weight: 900;
+  color: #fff; letter-spacing: .06em; text-shadow: 2px 2px 0 #000;
 }
 .hero-gold {
-  font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 1rem;
+  font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: .95rem;
   color: var(--gold-lt); background: #09060d; border: 1px solid var(--gold);
   padding: 1px 10px; transform: skewX(-10deg); display: inline-block;
+}
+.hits-pill {
+  font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: .88rem;
+  color: #00f0ff; background: #09060d; border: 1px solid var(--cyan);
+  padding: 1px 10px; transform: skewX(-10deg); display: inline-block; margin-right: 6px;
 }
 .stat-row { display: flex; align-items: center; gap: 10px; margin: 5px 0; }
 .stat-label { font-size: .76rem; font-weight: 700; letter-spacing: .08em; color: var(--muted); min-width: 82px; }
@@ -224,24 +374,25 @@ div[data-testid="stButton"] > button:disabled {
 /* ── CARDS MANGÁ ── */
 .manga-card {
   background: linear-gradient(140deg, #171020 0%, #0d0914 100%);
-  border: 2px solid #352445; padding: 15px; margin-bottom: 10px;
+  border: 2px solid #352445; padding: 14px; margin-bottom: 10px;
   box-shadow: 5px 5px 0 #000; position: relative;
 }
 .manga-card.rare { border-color: var(--cyan); box-shadow: 5px 5px 0 #000, 0 0 14px rgba(0,240,255,.16); }
 .manga-card.event { border-color: var(--purple); border-left: 5px solid var(--purple); }
 .class-name { font-family: 'Cinzel Decorative', serif; font-size: .92rem; color: var(--gold-lt); font-weight: 900; margin-bottom: 5px; }
-.class-desc { font-size: .78rem; color: #b7a8c4; line-height: 1.45; margin-bottom: 10px; }
-.cs-stat-row { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+.class-desc { font-size: .78rem; color: #b7a8c4; line-height: 1.45; margin-bottom: 9px; }
+.class-meta-mini { font-size: .72rem; color: #00f0ff; margin-top: 6px; padding-top: 5px; border-top: 1px dashed rgba(255,255,255,.1); }
+.cs-stat-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
 .cs-stat-label { font-size: .72rem; font-weight: 700; color: var(--muted); min-width: 72px; text-transform: uppercase; }
 .cs-stat-bar-bg { flex: 1; height: 7px; background: #08050c; border: 1px solid #332642; transform: skewX(-14deg); overflow: hidden; }
 .cs-stat-bar-fill { height: 100%; background: linear-gradient(90deg, var(--crimson), var(--gold)); }
 
 .lore-card {
   background: #0e0a14; border: 2px solid #2f223d; border-left: 5px solid var(--gold);
-  padding: 15px 18px; margin: 12px 0; font-size: .86rem; color: #c7b8d1;
-  line-height: 1.6; box-shadow: 5px 5px 0 #000;
+  padding: 14px 16px; margin: 10px 0 14px; font-size: .85rem; color: #c7b8d1;
+  line-height: 1.55; box-shadow: 5px 5px 0 #000;
 }
-.lore-title { font-family: 'Cinzel Decorative', serif; font-size: .88rem; color: var(--gold-lt); display: block; margin-bottom: 6px; }
+.lore-title { font-family: 'Cinzel Decorative', serif; font-size: .86rem; color: var(--gold-lt); display: block; margin-bottom: 5px; }
 
 .inv-item { display: flex; align-items: center; gap: 10px; }
 .inv-name { font-size: .88rem; font-weight: 700; color: #fff; }
@@ -261,32 +412,34 @@ div[data-testid="stButton"] > button:disabled {
 .log-line.level { color: var(--green); } .log-line.magic { color: var(--cyan); }
 .log-line.ult { color: #e2a8ff; font-weight: 700; }
 
-.gameover-wrap { text-align: center; padding: 24px 16px; }
+.gameover-wrap { text-align: center; padding: 22px 16px; }
 .gameover-title {
   font-family: 'Cinzel Decorative', serif; font-size: 3.1rem; font-weight: 900;
   color: var(--crimson); text-shadow: 4px 4px 0 #000, 0 0 28px rgba(255,30,66,.8);
 }
 .gameover-stats {
   background: #120c18; border: 2px solid var(--crimson); padding: 18px;
-  margin: 16px auto; max-width: 340px; font-size: .92rem; line-height: 1.85;
+  margin: 16px auto; max-width: 360px; font-size: .92rem; line-height: 1.85;
   box-shadow: 6px 6px 0 #000;
 }
 .section-hdr {
   font-family: 'Cinzel Decorative', serif; font-size: .8rem; letter-spacing: .16em;
-  text-transform: uppercase; color: var(--gold); margin: 6px 0 10px;
+  text-transform: uppercase; color: var(--gold); margin: 8px 0 10px;
   border-bottom: 2px solid #2a1d38; padding-bottom: 5px;
 }
 .skill-hint { font-size: .76rem; color: #a89ab5; text-align: center; margin-top: 6px; }
+@media (max-width: 600px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
 </style>
 """, unsafe_allow_html=True)
 
 
 # ============================================================
-# CONSTANTES DE CLASSES, INIMIGOS, BOSSES E RELÍQUIAS
+# CONSTANTES DE CLASSES (COM FATOR DE BALANCEAMENTO DO RANKING)
 # ============================================================
 CLASSES = {
     "Guerreiro": {
         "icon": "🛡️", "jp": "騎士", "color": "#f5c542",
+        "rank_weight": 0.82,  # Compensa o kit defensivo que naturalmente usa mais turnos
         "hp": 190, "mana": 45, "atk": 14, "def_val": 9,
         "weapon": {"name": "Espada Curta",  "atk": 14, "type": "weapon", "rarity": "comum", "value": 30},
         "armor":  {"name": "Cota de Ferro", "def": 9,  "type": "armor",  "rarity": "comum", "value": 25},
@@ -299,6 +452,7 @@ CLASSES = {
     },
     "Mago": {
         "icon": "🔮", "jp": "魔導士", "color": "#00f0ff",
+        "rank_weight": 1.08,  # Alto burst mágico + 1.7x em itens raros
         "hp": 100, "mana": 140, "atk": 10, "def_val": 3,
         "weapon": {"name": "Cajado Aprendiz", "atk": 10, "type": "weapon", "rarity": "comum", "value": 30},
         "armor":  {"name": "Manto de Linho",  "def": 3,  "type": "armor",  "rarity": "comum", "value": 20},
@@ -311,6 +465,7 @@ CLASSES = {
     },
     "Berserker": {
         "icon": "🪓", "jp": "狂戦士", "color": "#ff1e42",
+        "rank_weight": 1.00,  # Baseline de risco/recompensa
         "hp": 230, "mana": 35, "atk": 13, "def_val": 4,
         "weapon": {"name": "Machado Gasto",  "atk": 13, "type": "weapon", "rarity": "comum", "value": 30},
         "armor":  {"name": "Pelagem Grossa", "def": 4,  "type": "armor",  "rarity": "comum", "value": 20},
@@ -323,6 +478,7 @@ CLASSES = {
     },
     "Assassino": {
         "icon": "🗡️", "jp": "暗殺者", "color": "#b84dff",
+        "rank_weight": 0.95,  # Requer setup de status/veneno para escalar críticos
         "hp": 125, "mana": 65, "atk": 18, "def_val": 2,
         "weapon": {"name": "Adagas Duplas", "atk": 18, "type": "weapon", "rarity": "comum", "value": 30},
         "armor":  {"name": "Couro Negro",   "def": 2,  "type": "armor",  "rarity": "comum", "value": 20},
@@ -413,6 +569,292 @@ ANIM_ENEMY_DEATH = "anim-enemy-death"
 
 
 # ============================================================
+# MÚSICA TEMA CONTÍNUA (PERSISTE ENTRE RERUNS VIA window.parent)
+# ============================================================
+BGM_BAR_HTML = r"""<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@700&display=swap');
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: transparent; overflow: hidden; font-family: 'Rajdhani', sans-serif; }
+.audio-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: linear-gradient(90deg, #120b1a, #1d0d18, #120b1a);
+  border: 2px solid #352445; border-left: 4px solid #ff1e42;
+  padding: 6px 12px; color: #efe6dd; box-shadow: 4px 4px 0 #000;
+}
+.left-grp, .right-grp { display: flex; align-items: center; gap: 8px; }
+.abtn {
+  background: #09060d; color: #ffe484; border: 1.5px solid #f5c542;
+  font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 12px;
+  letter-spacing: .08em; padding: 3px 10px; cursor: pointer;
+  transform: skewX(-10deg); text-transform: uppercase;
+}
+.abtn.on { background: linear-gradient(110deg, #8b0018, #ff1e42); color: #fff; border-color: #fff; }
+.abtn.sfx-on { background: #004e89; color: #00f0ff; border-color: #00f0ff; }
+.mode-tag {
+  font-size: 11px; color: #b8a7c7; letter-spacing: .1em; text-transform: uppercase;
+}
+.vol-wrap { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #9a8da3; }
+input[type=range] { width: 72px; accent-color: #ff1e42; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="audio-bar">
+  <div class="left-grp">
+    <button id="bgmBtn" class="abtn" onclick="toggleBgm()">🎵 MÚSICA TEMA: OFF</button>
+    <span class="mode-tag" id="modeTag">__MODE_LABEL__</span>
+  </div>
+  <div class="right-grp">
+    <div class="vol-wrap">
+      <span>VOL</span>
+      <input id="volSlider" type="range" min="5" max="100" value="45" oninput="setVol(this.value)">
+    </div>
+    <button id="sfxBtn" class="abtn" onclick="toggleSfx()">🔇 SFX OFF</button>
+  </div>
+</div>
+
+<script>
+const TARGET_MODE = "__BGM_MODE__";
+const HOST = (() => {
+  try { window.parent.__dcProbe = 1; return window.parent; }
+  catch (e) { return window; }
+})();
+
+// Singleton de música tema no window.parent (não interrompe nos reruns do Streamlit!)
+if (!HOST.__DC_BGM) {
+  HOST.__DC_BGM = {
+    ctx: null,
+    master: null,
+    noiseBuf: null,
+    playing: false,
+    mode: 'menu',
+    step: 0,
+    timer: null,
+    volume: 0.45,
+
+    midiToHz(m) { return 440 * Math.pow(2, (m - 69) / 12); },
+
+    ensureCtx() {
+      if (!this.ctx) {
+        const AC = HOST.AudioContext || HOST.webkitAudioContext || window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AC();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = this.volume * 0.32;
+        this.master.connect(this.ctx.destination);
+
+        const sr = this.ctx.sampleRate;
+        this.noiseBuf = this.ctx.createBuffer(1, sr * 0.4, sr);
+        const d = this.noiseBuf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+    },
+
+    kick(t, heavy) {
+      const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(heavy ? 150 : 125, t);
+      o.frequency.exponentialRampToValueAtTime(34, t + 0.12);
+      g.gain.setValueAtTime(heavy ? 0.62 : 0.46, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+      o.connect(g); g.connect(this.master);
+      o.start(t); o.stop(t + 0.15);
+    },
+
+    snare(t, heavy) {
+      const s = this.ctx.createBufferSource(); s.buffer = this.noiseBuf;
+      const f = this.ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = 0.9;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(heavy ? 0.34 : 0.25, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+      s.connect(f); f.connect(g); g.connect(this.master);
+      s.start(t); s.stop(t + 0.12);
+    },
+
+    hat(t, vol) {
+      const s = this.ctx.createBufferSource(); s.buffer = this.noiseBuf;
+      const f = this.ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 6500;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.035);
+      s.connect(f); f.connect(g); g.connect(this.master);
+      s.start(t); s.stop(t + 0.04);
+    },
+
+    synthNote(t, midi, dur, type, cutoff, vol) {
+      if (!midi) return;
+      const o = this.ctx.createOscillator();
+      const f = this.ctx.createBiquadFilter();
+      const g = this.ctx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(this.midiToHz(midi), t);
+      f.type = 'lowpass';
+      f.frequency.setValueAtTime(cutoff, t);
+      f.frequency.exponentialRampToValueAtTime(Math.max(220, cutoff * 0.35), t + dur);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(f); f.connect(g); g.connect(this.master);
+      o.start(t); o.stop(t + dur + 0.02);
+    },
+
+    tick() {
+      if (!this.playing || !this.ctx) return;
+      const t = this.ctx.currentTime + 0.02;
+      const s = this.step % 32;
+      const m = this.mode;
+
+      if (m === 'menu') {
+        // Tema atmosférico sombrio em Ré menor (106 BPM)
+        const bass = [38,0,0,0, 38,0,41,0, 34,0,0,0, 36,0,33,0, 38,0,0,0, 41,0,43,0, 34,0,36,0, 33,0,0,0];
+        const arp  = [62,65,69,74, 69,65,62,65, 58,62,65,70, 60,64,67,69, 62,65,69,74, 72,69,65,62, 58,62,65,69, 61,64,69,64];
+        if (s % 8 === 0) this.kick(t, false);
+        this.synthNote(t, bass[s], 0.42, 'sawtooth', 520, 0.22);
+        this.synthNote(t, arp[s],  0.22, 'triangle', 1800, 0.13);
+      }
+      else if (m === 'battle') {
+        // Tema de Batalha Anime Shonen (138 BPM - D menor épico)
+        const bass = [38,38,50,38, 38,38,41,43, 34,34,46,34, 36,36,48,36, 38,38,50,38, 41,41,43,41, 34,34,36,36, 33,33,45,33];
+        const lead = [62,0,65,67, 69,0,74,0, 72,70,69,67, 65,0,67,69, 62,0,65,67, 69,0,70,72, 74,0,72,70, 69,0,67,65];
+        if ([0,6,8,14,16,22,24,30].includes(s)) this.kick(t, false);
+        if ([4,12,20,28].includes(s)) this.snare(t, false);
+        if (s % 2 === 0) this.hat(t, s % 4 === 2 ? 0.11 : 0.05);
+        this.synthNote(t, bass[s], 0.14, 'sawtooth', 760, 0.24);
+        this.synthNote(t, lead[s], 0.20, 'square',   2400, 0.12);
+      }
+      else if (m === 'boss') {
+        // Tema de Chefe / Fase 2 (156 BPM - Frígio Dominante agressivo)
+        const bass = [38,38,39,38, 38,44,38,39, 34,34,35,34, 33,33,39,38, 38,38,50,38, 39,39,51,39, 43,43,41,41, 39,38,33,38];
+        const lead = [74,0,75,74, 70,69,66,69, 70,0,74,75, 77,75,74,0, 74,75,74,70, 69,66,69,70, 74,75,78,75, 74,70,69,66];
+        if ([0,3,6,8,10,14,16,19,22,24,26,30].includes(s)) this.kick(t, true);
+        if ([4,12,20,28,31].includes(s)) this.snare(t, true);
+        this.hat(t, s % 2 === 0 ? 0.12 : 0.06);
+        this.synthNote(t, bass[s], 0.12, 'sawtooth', 980, 0.28);
+        this.synthNote(t, lead[s], 0.16, 'sawtooth', 3200, 0.14);
+      }
+      else if (m === 'victory') {
+        // Tema Heroico de Vitória (122 BPM - Ré maior triunfante)
+        const bass = [38,0,45,0, 43,0,45,0, 42,0,45,0, 43,0,45,0, 38,0,45,0, 43,0,47,0, 45,0,43,0, 38,0,0,0];
+        const lead = [62,66,69,74, 0,71,69,66, 67,71,74,76, 0,74,71,69, 62,66,69,74, 76,74,71,69, 71,74,76,78, 74,0,0,0];
+        if (s % 4 === 0) this.kick(t, false);
+        if (s % 8 === 4) this.snare(t, false);
+        this.synthNote(t, bass[s], 0.26, 'triangle', 900, 0.24);
+        this.synthNote(t, lead[s], 0.24, 'triangle', 2800, 0.15);
+      }
+
+      this.step = (this.step + 1) % 32;
+    },
+
+    stepMs() {
+      const bpm = this.mode === 'boss' ? 156 : (this.mode === 'battle' ? 138 : (this.mode === 'victory' ? 122 : 106));
+      return (60 / bpm / 4) * 1000;
+    },
+
+    restartLoop() {
+      if (this.timer) clearInterval(this.timer);
+      if (!this.playing) return;
+      this.timer = setInterval(() => this.tick(), this.stepMs());
+    },
+
+    setMode(newMode) {
+      if (this.mode !== newMode) {
+        this.mode = newMode;
+        if (this.playing) this.restartLoop();
+      }
+    },
+
+    setVolume(v) {
+      this.volume = Math.max(0.05, Math.min(1, v));
+      if (this.master && this.ctx) {
+        this.master.gain.setTargetAtTime(this.volume * 0.32, this.ctx.currentTime, 0.04);
+      }
+    },
+
+    start() {
+      this.ensureCtx();
+      this.playing = true;
+      this.tick();
+      this.restartLoop();
+    },
+
+    stop() {
+      this.playing = false;
+      if (this.timer) { clearInterval(this.timer); this.timer = null; }
+    }
+  };
+}
+
+const BGM = HOST.__DC_BGM;
+const bgmBtn = document.getElementById('bgmBtn');
+const sfxBtn = document.getElementById('sfxBtn');
+const volSlider = document.getElementById('volSlider');
+
+// Sincroniza volume & modo sem interromper a faixa atual
+const savedVol = parseInt(localStorage.getItem('dc_bgm_vol') || '45', 10);
+volSlider.value = savedVol;
+BGM.setVolume(savedVol / 100);
+BGM.setMode(TARGET_MODE);
+
+function syncUI() {
+  if (BGM.playing) {
+    bgmBtn.textContent = '🎵 MÚSICA TEMA: ON';
+    bgmBtn.classList.add('on');
+  } else {
+    bgmBtn.textContent = '🎵 MÚSICA TEMA: OFF';
+    bgmBtn.classList.remove('on');
+  }
+  const sfxOn = localStorage.getItem('dc_sfx') === '1';
+  sfxBtn.textContent = sfxOn ? '🔊 SFX: ON' : '🔇 SFX: OFF';
+  sfxBtn.classList.toggle('sfx-on', sfxOn);
+}
+
+function toggleBgm() {
+  if (BGM.playing) {
+    BGM.stop();
+    localStorage.setItem('dc_bgm', '0');
+  } else {
+    BGM.setMode(TARGET_MODE);
+    BGM.start();
+    localStorage.setItem('dc_bgm', '1');
+  }
+  syncUI();
+}
+
+function setVol(val) {
+  localStorage.setItem('dc_bgm_vol', val);
+  BGM.setVolume(parseInt(val, 10) / 100);
+}
+
+function toggleSfx() {
+  const cur = localStorage.getItem('dc_sfx') === '1';
+  localStorage.setItem('dc_sfx', cur ? '0' : '1');
+  syncUI();
+}
+
+syncUI();
+</script>
+</body></html>"""
+
+def render_audio_bar():
+    ss = st.session_state
+    state = ss.state
+    if state == 'menu':
+        mode, label = 'menu', '🎼 TEMA: PORTÃO DAS SOMBRAS'
+    elif state == 'victory':
+        mode, label = 'victory', '🎼 TEMA: COROA DO REI ETERNO'
+    elif state == 'player_dead':
+        mode, label = 'menu', '🎼 TEMA: RÉQUIEM'
+    elif ss.enemy and (ss.enemy.get("is_boss") or ss.enemy.get("phase2")):
+        mode, label = 'boss', '🔥 TEMA DE CHEFE (156 BPM)'
+    else:
+        mode, label = 'battle', '⚔️ TEMA DE BATALHA (138 BPM)'
+
+    html = BGM_BAR_HTML.replace("__BGM_MODE__", mode).replace("__MODE_LABEL__", label)
+    components.html(html, height=52, scrolling=False)
+
+
+# ============================================================
 # HELPERS DE ENGINE
 # ============================================================
 def log(msg: str, kind: str = ""):
@@ -421,8 +863,11 @@ def log(msg: str, kind: str = ""):
     if len(st.session_state.log) > 35:
         st.session_state.log.pop()
 
-def reset_state():
+def reset_to_menu():
+    keep_name = st.session_state.get("player_name", "")
     st.session_state.clear()
+    init_state()
+    st.session_state.player_name = keep_name
 
 def has_relic(relic_id: str) -> bool:
     return any(r["id"] == relic_id for r in st.session_state.get("relics", []))
@@ -437,6 +882,28 @@ def total_atk() -> int:
 
 def total_def() -> int:
     return st.session_state.armor["def"] + st.session_state.bonus_def
+
+def calc_adjusted_hits(hits: int, hero_class: str) -> float:
+    weight = CLASSES[hero_class]["rank_weight"]
+    return round(hits * weight, 1)
+
+def record_finished_run(result: str):
+    ss = st.session_state
+    if ss.get("run_recorded"):
+        return
+    ss.run_recorded = True
+    adj = calc_adjusted_hits(ss.hits_used, ss.hero_class)
+    save_run(
+        player_name=ss.player_name,
+        hero_class=ss.hero_class,
+        result=result,
+        floor_reached=min(ss.floor, 5),
+        hits_used=ss.hits_used,
+        adjusted_hits=adj,
+        total_kills=ss.total_kills,
+        gold_earned=ss.gold_earned,
+        relics_count=len(ss.relics),
+    )
 
 def roll_enemy_intent(enemy: dict) -> dict:
     if enemy.get("phase2"):
@@ -541,7 +1008,8 @@ def build_stat_bars(stats: dict) -> str:
 # ============================================================
 def init_state():
     defaults = {
-        'game_active': False, 'hero_class': None,
+        'game_active': False, 'hero_class': None, 'player_name': '',
+        'hits_used': 0, 'run_recorded': False,
         'hp': 100, 'max_hp': 100, 'mana': 50, 'max_mana': 50, 'gold': 120,
         'overdrive': 0, 'bonus_atk': 0, 'bonus_def': 0,
         'relics': [], 'pending_relic_choices': [], 'active_event': None,
@@ -564,10 +1032,12 @@ def init_state():
 
 init_state()
 
-def start_game(role: str):
+def start_game(role: str, player_name: str):
     c = CLASSES[role]
+    clean_name = (player_name or "").strip()[:22] or "Lutador Anônimo"
     st.session_state.update({
-        'game_active': True, 'hero_class': role,
+        'game_active': True, 'hero_class': role, 'player_name': clean_name,
+        'hits_used': 0, 'run_recorded': False,
         'hp': c['hp'], 'max_hp': c['hp'],
         'mana': c['mana'], 'max_mana': c['mana'],
         'gold': 120, 'overdrive': 0, 'bonus_atk': 0, 'bonus_def': 0,
@@ -581,13 +1051,13 @@ def start_game(role: str):
         'arena_vfx': '', 'arena_sfx': '', 'arena_sfx2': '', 'arena_jp_sfx': '',
         'arena_callout': '', 'arena_cutin': None,
         'arena_prev_hero_hp': None, 'arena_prev_enemy_hp': None, 'dying_enemy': None,
-        'log': [{"t": time.strftime('%H:%M'), "msg": f"⚔️ {role} entra no Castelo das Sombras...", "kind": "level"}],
+        'log': [{"t": time.strftime('%H:%M'), "msg": f"⚔️ {clean_name} ({role}) entra no Castelo das Sombras...", "kind": "level"}],
     })
     st.rerun()
 
 
 # ============================================================
-# MOTOR DE COMBATE TÁTICO (COM DISPARO DE SFX ANIME EM 2 TEMPOS)
+# MOTOR DE COMBATE TÁTICO (CONTABILIZANDO GOLPES PRO RANKING)
 # ============================================================
 def _apply_posture_damage(en: dict, amount: int) -> bool:
     if amount <= 0 or en.get("stunned"):
@@ -658,7 +1128,8 @@ def _handle_enemy_death(en: dict, total_dmg: int, dmg_kind: str):
         ss.market_stock = []
         if ss.floor > 5:
             ss.state = 'victory'
-            log("👑 Você conquistou o Trono do Rei Eterno!", "ult")
+            record_finished_run('victory')
+            log("👑 Você conquistou o Trono do Rei Eterno! Pontuação registrada no Ranking.", "ult")
         else:
             log(f"🌟 ANDAR {ss.floor} desbloqueado! Escolha sua Relíquia.", "level")
             offer_relic_choices()
@@ -703,6 +1174,22 @@ def execute_turn(action: str):
     if not en:
         return
 
+    c = CLASSES[ss.hero_class]
+
+    # Validação de recursos antes de contabilizar o golpe
+    if action == "skill":
+        cost = 0 if ss.hero_status.get("free_skill") else c["skill_cost"]
+        if ss.mana < cost:
+            st.warning(f"Mana insuficiente! Precisa de {cost} Mana.")
+            return
+    elif action == "ultimate":
+        if ss.overdrive < 100:
+            st.warning("Barra de Despertar ainda não atingiu 100%!")
+            return
+
+    # Contabiliza 1 golpe/ação tática para o ranking
+    ss.hits_used += 1
+
     ss.arena_prev_hero_hp  = ss.hp
     ss.arena_prev_enemy_hp = en["hp"]
     ss.arena_impact  = False
@@ -713,7 +1200,6 @@ def execute_turn(action: str):
     ss.arena_callout = ""
     ss.arena_cutin   = None
 
-    c = CLASSES[ss.hero_class]
     base_atk = total_atk()
     is_rare = ss.weapon.get('rarity') in ('raro', 'lendário')
 
@@ -753,9 +1239,6 @@ def execute_turn(action: str):
 
     elif action == "skill":
         cost = 0 if ss.hero_status.get("free_skill") else c["skill_cost"]
-        if ss.mana < cost:
-            st.warning(f"Mana insuficiente! Precisa de {cost} Mana.")
-            return
         ss.mana -= cost
         if ss.hero_status.get("free_skill"):
             ss.hero_status["free_skill"] = False
@@ -829,9 +1312,6 @@ def execute_turn(action: str):
         log("🛡️ Postura Defensiva! (-60% dano, +15 Mana, pronto para Parry)", "magic")
 
     elif action == "ultimate":
-        if ss.overdrive < 100:
-            st.warning("Barra de Despertar ainda não atingiu 100%!")
-            return
         ss.overdrive = 0
         ss.arena_impact = True
         ss.arena_vfx = "ult"
@@ -1027,6 +1507,7 @@ def execute_turn(action: str):
         ss.arena_impact = True
         ss.arena_sfx2 = "finish"
         ss.state = 'player_dead'
+        record_finished_run('defeat')
 
     st.rerun()
 
@@ -1037,102 +1518,66 @@ def execute_turn(action: str):
 HERO_SVGS = {
     "Berserker": """
     <svg viewBox="0 0 140 150" class="char-svg">
-      <!-- Machado gigante ensanguentado nas costas -->
       <line x1="26" y1="112" x2="118" y2="18" stroke="#4a2816" stroke-width="8" stroke-linecap="round"/>
       <line x1="26" y1="112" x2="118" y2="18" stroke="#050408" stroke-width="2.5"/>
       <path d="M92,10 C122,4 138,26 126,56 L96,42 Z" fill="url(#steel-grad)" stroke="#050408" stroke-width="3.5" stroke-linejoin="round"/>
       <path d="M110,12 C130,20 132,38 126,54 L112,48 Z" fill="#b80020"/>
       <path d="M96,20 L122,36" stroke="#ffffff" stroke-width="2" opacity=".7"/>
-
-      <!-- Pernas maciças de lutador -->
       <path d="M40,98 L28,142 L54,142 L62,106 Z" fill="#2b1b18" stroke="#050408" stroke-width="3.5"/>
       <path d="M74,106 L86,142 L110,142 L94,98 Z" fill="#1b100e" stroke="#050408" stroke-width="3.5"/>
       <path d="M42,102 L34,136 L48,136 Z" fill="url(#ink-hatch)" opacity=".7"/>
-
-      <!-- Trapézios colossais estilo Yujiro/Hanma -->
       <path d="M36,48 L54,30 L86,30 L104,48 Z" fill="url(#skin-baki)" stroke="#050408" stroke-width="3.5" stroke-linejoin="round"/>
       <path d="M68,30 L86,30 L104,48 L68,48 Z" fill="url(#cross-hatch)" opacity=".55"/>
-
-      <!-- Braço esquerdo monstruoso + veias -->
       <path d="M14,56 C10,42 30,38 42,48 L44,82 L22,94 L10,80 Z" fill="url(#skin-baki)" stroke="#050408" stroke-width="3.5" stroke-linejoin="round"/>
       <path d="M18,52 C26,56 32,64 28,74" fill="none" stroke="#050408" stroke-width="2.2"/>
       <path d="M22,64 L27,70 L24,78 M32,58 L35,68" fill="none" stroke="#8b2020" stroke-width="1.5"/>
       <path d="M16,54 C20,46 28,44 34,47" fill="none" stroke="#fff3e0" stroke-width="2.2" stroke-linecap="round"/>
-
-      <!-- Braço direito estriado -->
       <path d="M98,48 C112,38 130,44 126,64 L124,90 L102,94 L94,74 Z" fill="url(#skin-baki-dk)" stroke="#050408" stroke-width="3.5" stroke-linejoin="round"/>
       <path d="M104,54 L120,66 M106,62 L120,74" stroke="#050408" stroke-width="1.8"/>
       <path d="M108,50 L124,62 L120,86 L102,88 Z" fill="url(#ink-hatch)" opacity=".55"/>
-
-      <!-- Torso hiper-definido (Peitoral quadrado + 8-pack + hachura) -->
       <path d="M34,46 L106,46 L94,102 L46,102 Z" fill="url(#skin-baki)" stroke="#050408" stroke-width="3.5" stroke-linejoin="round"/>
       <path d="M70,46 L106,46 L94,102 L70,102 Z" fill="url(#cross-hatch)" opacity=".42"/>
-      <!-- Linhas musculares (Peitoral + Serrátil + Abdômen) -->
       <path d="M38,66 Q54,74 69,66 Q84,74 100,66" fill="none" stroke="#050408" stroke-width="3"/>
       <line x1="70" y1="48" x2="70" y2="98" stroke="#050408" stroke-width="2.6"/>
       <path d="M54,76 L86,76 M55,85 L85,85 M57,94 L83,94" stroke="#050408" stroke-width="2.4"/>
       <path d="M40,56 L56,52 M42,61 L58,58 M82,52 L98,56" stroke="#050408" stroke-width="1.4"/>
-      <!-- Cicatriz diagonal + brilho de suor -->
       <line x1="42" y1="52" x2="84" y2="86" stroke="#ff1e42" stroke-width="3.5" stroke-linecap="round"/>
       <path d="M42,50 Q54,48 64,53" fill="none" stroke="#fff3e0" stroke-width="2.5" stroke-linecap="round"/>
-
-      <!-- Pescoço de touro com tendões -->
       <path d="M56,34 L62,48 M84,34 L78,48 M70,38 L70,47" stroke="#050408" stroke-width="2.2"/>
-
-      <!-- Cabelo selvagem estilo Yujiro Hanma -->
       <path d="M44,32 L28,12 L48,18 L52,2 L66,14 L78,2 L84,18 L108,10 L94,30 L102,40 L88,42 L50,42 Z" fill="#2b080e" stroke="#050408" stroke-width="3.2" stroke-linejoin="round"/>
       <path d="M52,2 L66,14 L78,2 L84,18 L94,30" fill="none" stroke="#ff1e42" stroke-width="1.8" opacity=".7"/>
-
-      <!-- Rosto Baki: mandíbula marcada, sobrancelha furiosa, dentes cerrados -->
       <path d="M52,20 L88,20 L86,40 L70,48 L54,40 Z" fill="url(#skin-baki)" stroke="#050408" stroke-width="3.2"/>
       <path d="M54,24 L86,24 L82,31 L58,31 Z" fill="#050408"/>
-      <!-- Olhos ferozes + pupila mínima -->
       <polygon points="56,27 67,29 58,31" fill="#ff1e42"/>
       <polygon points="84,27 73,29 82,31" fill="#ff1e42"/>
       <circle cx="63" cy="29" r="1.3" fill="#fff"/>
       <circle cx="77" cy="29" r="1.3" fill="#fff"/>
-      <!-- Sorriso insano de combate -->
       <path d="M60,38 L80,38 L77,44 L63,44 Z" fill="#ffffff" stroke="#050408" stroke-width="2"/>
       <path d="M65,38 L65,44 M70,38 L70,44 M75,38 L75,44 M61,41 L79,41" stroke="#050408" stroke-width="1.2"/>
-      <!-- Veia saltada na testa -->
       <path d="M80,21 L82,24 L85,22" fill="none" stroke="#8b0018" stroke-width="1.6"/>
     </svg>""",
 
     "Guerreiro": """
     <svg viewBox="0 0 140 150" class="char-svg">
-      <!-- Capa rasgada sombria -->
       <path d="M44,46 L8,118 L36,112 L30,138 L72,114 Z" fill="#700014" stroke="#050408" stroke-width="3.5" stroke-linejoin="round"/>
       <path d="M44,46 L16,112 L46,106 Z" fill="url(#cross-hatch)" opacity=".6"/>
-
-      <!-- Espada Colossal estilo Guts/Hanayama -->
       <polygon points="94,86 130,6 136,14 104,92" fill="url(#steel-grad)" stroke="#050408" stroke-width="3.5" stroke-linejoin="round"/>
       <polygon points="98,86 130,10 120,42 96,82" fill="#ffffff" opacity=".8"/>
       <rect x="82" y="84" width="28" height="7" transform="rotate(-28 96 87)" fill="#f5c542" stroke="#050408" stroke-width="2.8"/>
-
-      <!-- Pernas blindadas largas -->
       <path d="M42,96 L32,142 L56,142 L64,104 Z" fill="#3a435c" stroke="#050408" stroke-width="3.5"/>
       <path d="M74,104 L86,142 L110,142 L96,96 Z" fill="#23293b" stroke="#050408" stroke-width="3.5"/>
-
-      <!-- Ombreiras massivas + músculos aparecendo -->
       <path d="M12,48 L48,34 L46,66 L16,66 Z" fill="url(#steel-grad)" stroke="#050408" stroke-width="3.5"/>
       <path d="M92,34 L128,48 L124,66 L94,66 Z" fill="#343d54" stroke="#050408" stroke-width="3.5"/>
       <path d="M18,66 L42,66 L40,94 L20,92 Z" fill="url(#skin-baki)" stroke="#050408" stroke-width="3.2"/>
       <path d="M24,72 L36,78 M24,80 L36,86" stroke="#050408" stroke-width="1.6"/>
-
-      <!-- Peitoral de aço trincado + hachura pesada -->
       <path d="M34,44 L106,44 L96,100 L44,100 Z" fill="#4f5b78" stroke="#050408" stroke-width="3.5" stroke-linejoin="round"/>
       <path d="M70,44 L106,44 L96,100 L70,100 Z" fill="url(#cross-hatch)" opacity=".55"/>
       <path d="M46,56 L94,56 L70,84 Z" fill="#f5c542" stroke="#050408" stroke-width="2.8"/>
-      <!-- Arranhões de batalha na armadura -->
       <path d="M46,64 L64,74 M82,50 L92,62" stroke="#050408" stroke-width="2.2"/>
       <path d="M38,48 L66,48" stroke="#ffffff" stroke-width="2.5" opacity=".75"/>
-
-      <!-- Pescoço gigante + Rosto cicatrizado estilo Hanayama sem elmo fechado -->
       <path d="M52,32 L88,32 L92,48 L48,48 Z" fill="url(#skin-baki-dk)" stroke="#050408" stroke-width="3"/>
       <path d="M48,14 L92,14 L90,40 L70,49 L50,40 Z" fill="url(#skin-baki)" stroke="#050408" stroke-width="3.4"/>
-      <!-- Coroa de aço / meia viseira na testa -->
       <path d="M44,18 L52,6 L70,12 L88,6 L96,18 L88,24 L52,24 Z" fill="#3a435c" stroke="#050408" stroke-width="3"/>
-      <!-- Olhar intimidador + cicatriz vertical no olho -->
       <polygon points="54,27 66,29 56,32" fill="#ffe484" stroke="#050408" stroke-width="1.4"/>
       <polygon points="86,27 74,29 84,32" fill="#ffe484" stroke="#050408" stroke-width="1.4"/>
       <line x1="60" y1="22" x2="58" y2="42" stroke="#c90f2e" stroke-width="2.8"/>
@@ -1142,34 +1587,22 @@ HERO_SVGS = {
 
     "Assassino": """
     <svg viewBox="0 0 140 150" class="char-svg">
-      <!-- Cachecol carmesim rasgando o vento -->
       <path d="M54,42 C26,32 10,46 2,64 C20,60 32,54 52,58 Z" fill="#ff1e42" stroke="#050408" stroke-width="3.2"/>
       <path d="M50,48 C24,62 12,82 6,96 C26,86 38,72 54,62 Z" fill="#8b0018" stroke="#050408" stroke-width="3"/>
-
-      <!-- Adagas curvadas com brilho letal -->
       <polygon points="94,78 136,52 124,78 96,88" fill="url(#steel-grad)" stroke="#050408" stroke-width="3"/>
       <polygon points="28,88 4,68 32,76 44,90" fill="url(#steel-grad)" stroke="#050408" stroke-width="3"/>
-
-      <!-- Pernas postura baixa de artes marciais -->
       <path d="M46,94 L28,142 L48,142 L64,104 Z" fill="#1b162b" stroke="#050408" stroke-width="3.5"/>
       <path d="M72,96 L94,142 L114,142 L88,96 Z" fill="#0f0c1a" stroke="#050408" stroke-width="3.5"/>
-
-      <!-- Braços fibrosos estilo Baki jovem (seco, vascularizado, faixas nos punhos) -->
       <path d="M26,56 L46,46 L48,78 L30,90 Z" fill="url(#skin-baki)" stroke="#050408" stroke-width="3.2"/>
       <path d="M94,46 L116,58 L108,88 L90,78 Z" fill="url(#skin-baki-dk)" stroke="#050408" stroke-width="3.2"/>
       <path d="M30,62 L42,72 M98,60 L110,70" stroke="#050408" stroke-width="1.8"/>
       <rect x="28" y="76" width="16" height="10" fill="#dcd6e8" stroke="#050408" stroke-width="2.2"/>
       <rect x="94" y="76" width="16" height="10" fill="#dcd6e8" stroke="#050408" stroke-width="2.2"/>
-
-      <!-- Torso trincado com colete aberto mostrando o abdômen rasgado -->
       <path d="M44,44 L96,44 L90,98 L50,98 Z" fill="url(#skin-baki)" stroke="#050408" stroke-width="3.5"/>
       <path d="M44,44 L58,44 L56,96 L48,96 Z" fill="#211b36" stroke="#050408" stroke-width="3"/>
       <path d="M82,44 L96,44 L92,96 L84,96 Z" fill="#130f21" stroke="#050408" stroke-width="3"/>
-      <!-- Estrias peitorais e 6-pack afiado -->
       <path d="M56,62 L84,62 M70,48 L70,94 M58,72 L82,72 M59,82 L81,82" stroke="#050408" stroke-width="2.2"/>
       <path d="M70,44 L84,44 L82,96 L70,96 Z" fill="url(#ink-hatch)" opacity=".45"/>
-
-      <!-- Cabelo espetado escuro + Máscara de batalha -->
       <path d="M46,24 L38,10 L56,16 L68,4 L80,16 L98,10 L92,26 L90,46 L50,46 Z" fill="#161224" stroke="#050408" stroke-width="3.2"/>
       <path d="M52,22 L88,22 L86,34 L54,34 Z" fill="url(#skin-baki)" stroke="#050408" stroke-width="2.5"/>
       <path d="M52,24 L88,24 L84,29 L56,29 Z" fill="#050408"/>
@@ -1180,28 +1613,18 @@ HERO_SVGS = {
 
     "Mago": """
     <svg viewBox="0 0 140 150" class="char-svg">
-      <!-- Halo arcano geométrico -->
       <circle cx="110" cy="34" r="20" fill="none" stroke="#00f0ff" stroke-width="2.4" stroke-dasharray="6 4"/>
       <polygon points="110,16 126,44 94,44" fill="none" stroke="#b84dff" stroke-width="2"/>
-
-      <!-- Cajado nodoso de poder -->
       <line x1="110" y1="36" x2="98" y2="142" stroke="#361459" stroke-width="7" stroke-linecap="round"/>
       <line x1="110" y1="36" x2="98" y2="142" stroke="#050408" stroke-width="2.4"/>
       <circle cx="110" cy="34" r="10" fill="#00f0ff" stroke="#050408" stroke-width="2.8"/>
       <circle cx="107" cy="30" r="3.5" fill="#ffffff"/>
-
-      <!-- Manto sombrio aberto revelando físico fibroso de mestre marcial (estilo Kaku Kaioh/Dark Sage) -->
       <path d="M36,46 L18,142 L98,142 L88,46 Z" fill="#230d45" stroke="#050408" stroke-width="3.5" stroke-linejoin="round"/>
       <path d="M64,46 L98,142 L62,142 Z" fill="url(#cross-hatch)" opacity=".6"/>
-      <!-- Peito fibroso e veias energizadas -->
       <path d="M50,48 L78,48 L74,94 L54,94 Z" fill="url(#skin-baki)" stroke="#050408" stroke-width="3"/>
       <path d="M54,62 L74,62 M64,50 L64,92 M56,74 L72,74 M56,84 L72,84" stroke="#050408" stroke-width="2"/>
       <path d="M55,54 L62,60 M73,54 L66,60" stroke="#00f0ff" stroke-width="1.8"/>
-
-      <!-- Detalhes neon no manto -->
       <path d="M44,50 L32,138 M84,50 L92,138" stroke="#00f0ff" stroke-width="2.5"/>
-
-      <!-- Capuz afiado + Rosto sombreado com hachura e olhos furiosos -->
       <path d="M24,44 L64,4 L98,46 L64,54 Z" fill="#321163" stroke="#050408" stroke-width="3.5" stroke-linejoin="round"/>
       <path d="M64,4 L98,46 L64,54 Z" fill="url(#cross-hatch)" opacity=".65"/>
       <path d="M46,24 L82,24 L78,46 L50,46 Z" fill="#050408"/>
@@ -1214,26 +1637,17 @@ HERO_SVGS = {
 ENEMY_SVGS = {
     "monster": """
     <svg viewBox="0 0 140 150" class="char-svg">
-      <!-- Chifres brutais -->
       <path d="M44,28 C20,22 14,4 28,2 C36,12 46,16 54,20 Z" fill="#d9c6a3" stroke="#050408" stroke-width="3.4"/>
       <path d="M96,28 C120,22 126,4 112,2 C104,12 94,16 86,20 Z" fill="#a89472" stroke="#050408" stroke-width="3.4"/>
-
-      <!-- Pernas -->
       <path d="M38,104 L26,144 L54,144 L62,108 Z" fill="#23361c" stroke="#050408" stroke-width="3.5"/>
       <path d="M78,108 L86,144 L114,144 L102,104 Z" fill="#14210f" stroke="#050408" stroke-width="3.5"/>
-
-      <!-- Trapézios + Braços colossais estilo Pickle/Ogro -->
       <path d="M12,56 C12,38 36,36 48,46 L100,46 C112,36 130,42 128,64 L124,104 L98,108 L42,108 L16,102 Z" fill="url(#monster-skin)" stroke="#050408" stroke-width="3.5" stroke-linejoin="round"/>
       <path d="M70,46 L128,46 L122,106 L70,106 Z" fill="url(#cross-hatch)" opacity=".52"/>
-
-      <!-- Anatomia monstruosa + veias + cicatrizes -->
       <path d="M40,68 Q56,78 70,68 Q84,78 100,68" fill="none" stroke="#050408" stroke-width="3.2"/>
       <line x1="70" y1="48" x2="70" y2="104" stroke="#050408" stroke-width="2.8"/>
       <path d="M52,80 L88,80 M54,92 L86,92" stroke="#050408" stroke-width="2.4"/>
       <path d="M22,64 L36,74 M24,78 L38,88 M104,64 L118,74" stroke="#050408" stroke-width="2.2"/>
       <line x1="46" y1="54" x2="92" y2="92" stroke="#ff1e42" stroke-width="3.2"/>
-
-      <!-- Cabeça feroz + presas -->
       <path d="M44,18 L96,18 L94,52 L46,52 Z" fill="url(#monster-skin)" stroke="#050408" stroke-width="3.5"/>
       <path d="M48,24 L92,24 L88,32 L52,32 Z" fill="#050408"/>
       <polygon points="52,27 65,30 54,33" fill="#ff2a2a"/>
@@ -1246,15 +1660,12 @@ ENEMY_SVGS = {
 
     "skeleton": """
     <svg viewBox="0 0 140 150" class="char-svg">
-      <!-- Lâmina dentada -->
       <polygon points="8,44 50,86 42,94 4,52" fill="url(#steel-grad)" stroke="#050408" stroke-width="3.4"/>
-      <!-- Tronco esquelético musculoso de armadura quebrada -->
       <path d="M42,48 L98,48 L90,104 L50,104 Z" fill="#1e1a29" stroke="#050408" stroke-width="3.5"/>
       <path d="M48,56 L92,56 M50,68 L90,68 M54,80 L86,80" stroke="#efe9dc" stroke-width="5" stroke-linecap="round"/>
       <path d="M70,48 L98,48 L90,104 L70,104 Z" fill="url(#cross-hatch)" opacity=".6"/>
       <path d="M48,104 L38,144 L56,144 L64,108 Z" fill="#d8d0be" stroke="#050408" stroke-width="3.2"/>
       <path d="M76,108 L86,144 L104,144 L92,104 Z" fill="#b3aa96" stroke="#050408" stroke-width="3.2"/>
-      <!-- Crânio hiper-detalhado com rachaduras de nanquim -->
       <path d="M42,18 C42,4 98,4 98,18 L94,44 L82,54 L58,54 L46,44 Z" fill="#f2ece1" stroke="#050408" stroke-width="3.5"/>
       <path d="M70,6 C86,6 98,12 98,18 L94,44 L82,54 L70,54 Z" fill="url(#ink-hatch)" opacity=".55"/>
       <path d="M56,12 L62,22 L58,28" fill="none" stroke="#050408" stroke-width="2"/>
@@ -1306,7 +1717,7 @@ def _enemy_svg(enemy_name: str) -> str:
 
 
 # ============================================================
-# ARENA ANIME + ENGINE DE SFX DE LUTA DE ANIME (WEB AUDIO API)
+# ARENA ANIME + ENGINE DE SFX DE LUTA DE ANIME
 # ============================================================
 ARENA_TEMPLATE = r"""<!DOCTYPE html>
 <html><head><meta charset="UTF-8">
@@ -1349,7 +1760,6 @@ body { background: transparent; overflow: hidden; font-family: 'Rajdhani', sans-
   position: absolute; bottom: 0; left: 0; right: 0; height: 52px; z-index: 2;
   background: linear-gradient(180deg, #120818 0%, #050308 100%);
 }
-
 .danger-vignette {
   position: absolute; inset: 0; pointer-events: none; z-index: 14;
   box-shadow: inset 0 0 58px rgba(255, 20, 50, .75);
@@ -1380,7 +1790,6 @@ body { background: transparent; overflow: hidden; font-family: 'Rajdhani', sans-
   100% { transform: translate(0,0); }
 }
 
-/* HUD SUPERIOR + DANO ATRASADO */
 .top-hud {
   position: relative; z-index: 8; padding: 10px 14px 0;
   display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
@@ -1405,7 +1814,6 @@ body { background: transparent; overflow: hidden; font-family: 'Rajdhani', sans-
   color: rgba(255, 228, 132, .55); padding-top: 8px; text-shadow: 2px 2px 0 #000;
 }
 
-/* LUTADORES BAKI SVG */
 .char-wrap {
   position: absolute; bottom: 48px; width: 136px; height: 148px; z-index: 6;
   display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
@@ -1419,7 +1827,6 @@ body { background: transparent; overflow: hidden; font-family: 'Rajdhani', sans-
 .enemy-wrap .char-inner { animation: idle-breathe 2.3s ease-in-out infinite .4s; transform-origin: bottom center; }
 @keyframes idle-breathe { 0%,100% { transform: scaleY(1) translateY(0); } 50% { transform: scaleY(1.035) translateY(-2px); } }
 
-/* Aura estilo Hanma + Katakana Menacing */
 .aura-ring {
   position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%);
   width: 132px; height: 132px; border-radius: 50%; pointer-events: none; z-index: -1;
@@ -1444,25 +1851,12 @@ body { background: transparent; overflow: hidden; font-family: 'Rajdhani', sans-
   border: 1px solid currentColor; transform: skewX(-12deg);
 }
 
-/* ANIMAÇÕES DE COMBATE */
 .anim-hero-attack .hero-wrap  { animation: hero-dash .46s cubic-bezier(.2,.9,.3,1) forwards; }
-@keyframes hero-dash {
-  0% { transform: translateX(0); }
-  35% { transform: translateX(120px) scale(1.1) skewX(-9deg); }
-  65% { transform: translateX(96px) scale(1.04); }
-  100% { transform: translateX(0); }
-}
+@keyframes hero-dash { 0% { transform: translateX(0); } 35% { transform: translateX(120px) scale(1.1) skewX(-9deg); } 65% { transform: translateX(96px) scale(1.04); } 100% { transform: translateX(0); } }
 .anim-hero-magic .hero-wrap   { animation: hero-cast .55s ease forwards; }
-@keyframes hero-cast {
-  0%,100% { transform: translateY(0); filter: none; }
-  45% { transform: translateY(-14px) scale(1.08); filter: drop-shadow(0 0 20px #00f0ff); }
-}
+@keyframes hero-cast { 0%,100% { transform: translateY(0); filter: none; } 45% { transform: translateY(-14px) scale(1.08); filter: drop-shadow(0 0 20px #00f0ff); } }
 .anim-hero-fury .hero-wrap    { animation: hero-fury .5s ease forwards; }
-@keyframes hero-fury {
-  0% { transform: translateX(0) scale(1); }
-  35% { transform: translateX(132px) scale(1.18); filter: drop-shadow(0 0 22px #ff1e42); }
-  100% { transform: translateX(0) scale(1); }
-}
+@keyframes hero-fury { 0% { transform: translateX(0) scale(1); } 35% { transform: translateX(132px) scale(1.18); filter: drop-shadow(0 0 22px #ff1e42); } 100% { transform: translateX(0) scale(1); } }
 .anim-hero-block .hero-wrap   { animation: hero-block .45s ease forwards; }
 @keyframes hero-block { 0%,100% { transform: translateX(0); } 35% { transform: translateX(16px) scale(1.06); filter: drop-shadow(0 0 18px #f5c542); } }
 .anim-hero-dodge .hero-wrap   { animation: hero-dodge .46s ease forwards; }
@@ -1476,7 +1870,6 @@ body { background: transparent; overflow: hidden; font-family: 'Rajdhani', sans-
 .anim-enemy-death .enemy-wrap { animation: en-die .8s ease forwards; }
 @keyframes en-die { 0% { opacity: 1; } 25% { filter: brightness(4); transform: scale(1.15); } 100% { opacity: 0; transform: scale(.2) translateY(30px); } }
 
-/* VFX + ONOMATOPEIA MANGÁ */
 .vfx-layer { position: absolute; right: 8%; bottom: 60px; width: 155px; height: 155px; pointer-events: none; z-index: 15; }
 .vfx-slash-arc { stroke-dasharray: 260; stroke-dashoffset: 260; animation: slash-draw .4s ease-out forwards; }
 @keyframes slash-draw { 0% { stroke-dashoffset: 260; opacity: 1; } 60% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: -120; opacity: 0; } }
@@ -1539,17 +1932,9 @@ body { background: transparent; overflow: hidden; font-family: 'Rajdhani', sans-
   78%  { opacity: 1; transform: rotate(-4deg) translateX(0) scaleY(1); }
   100% { opacity: 0; transform: rotate(-4deg) translateX(110%) scaleY(.3); }
 }
-
-.sfx-btn {
-  position: absolute; bottom: 8px; right: 10px; z-index: 30;
-  background: rgba(5,4,8,.86); color: #ffe484; border: 1.5px solid rgba(245,197,66,.6);
-  font-family: 'Rajdhani', sans-serif; font-size: 11px; font-weight: 700;
-  padding: 2px 9px; cursor: pointer; transform: skewX(-10deg);
-}
 </style>
 </head>
 <body>
-<!-- Definições compartilhadas de texturas Baki (hachuras, brilho muscular, aço e aura) -->
 <svg style="position:absolute;width:0;height:0;overflow:hidden">
   <defs>
     <pattern id="ink-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
@@ -1624,11 +2009,9 @@ body { background: transparent; overflow: hidden; font-family: 'Rajdhani', sans-
 
   <div class="floor-line"></div>
   <div class="floor-grad"></div>
-  <button class="sfx-btn" id="sfxToggle" onclick="toggleSfx()">🔇 SFX</button>
 </div>
 
 <script>
-// Barra de dano atrasado
 setTimeout(() => {
   const hd = document.getElementById('hDelay');
   if (hd) hd.style.width = '__HERO_CUR_PCT__%';
@@ -1636,18 +2019,7 @@ setTimeout(() => {
   if (ed) ed.style.width = '__ENEMY_CUR_PCT__%';
 }, 70);
 
-// ============================================================
-// ANIME COMBAT SFX ENGINE (MULTICAMADA WEB AUDIO API)
-// ============================================================
-const sfxBtn = document.getElementById('sfxToggle');
-let sfxOn = localStorage.getItem('dc_sfx') === '1';
-function syncBtn() { sfxBtn.textContent = sfxOn ? '🔊 ANIME SFX ON' : '🔇 SFX OFF'; }
-syncBtn();
-
-let _ctx = null;
-let _noiseBuf = null;
-let _distCurve = null;
-
+let _ctx = null, _noiseBuf = null, _distCurve = null;
 function getAudio() {
   if (!_ctx) _ctx = new (window.AudioContext || window.webkitAudioContext)();
   if (_ctx.state === 'suspended') _ctx.resume();
@@ -1668,124 +2040,79 @@ function getAudio() {
 }
 
 function noiseBurst(ctx, t, dur, fType, fStart, fEnd, q, vol, distort=false) {
-  const src = ctx.createBufferSource();
-  src.buffer = _noiseBuf;
-  const flt = ctx.createBiquadFilter();
-  flt.type = fType;
-  flt.Q.setValueAtTime(q, t);
+  const src = ctx.createBufferSource(); src.buffer = _noiseBuf;
+  const flt = ctx.createBiquadFilter(); flt.type = fType; flt.Q.setValueAtTime(q, t);
   flt.frequency.setValueAtTime(fStart, t);
   flt.frequency.exponentialRampToValueAtTime(Math.max(20, fEnd), t + dur);
-
   const g = ctx.createGain();
-  g.gain.setValueAtTime(vol, t);
-  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
   src.connect(flt);
-  if (distort) {
-    const ws = ctx.createWaveShaper();
-    ws.curve = _distCurve;
-    flt.connect(ws); ws.connect(g);
-  } else {
-    flt.connect(g);
-  }
-  g.connect(ctx.destination);
-  src.start(t); src.stop(t + dur + 0.02);
+  if (distort) { const ws = ctx.createWaveShaper(); ws.curve = _distCurve; flt.connect(ws); ws.connect(g); }
+  else { flt.connect(g); }
+  g.connect(ctx.destination); src.start(t); src.stop(t + dur + 0.02);
 }
 
 function toneDrop(ctx, t, dur, type, fStart, fEnd, vol, distort=false) {
-  const osc = ctx.createOscillator();
-  osc.type = type;
+  const osc = ctx.createOscillator(); osc.type = type;
   osc.frequency.setValueAtTime(fStart, t);
   osc.frequency.exponentialRampToValueAtTime(Math.max(18, fEnd), t + dur);
   const g = ctx.createGain();
-  g.gain.setValueAtTime(vol, t);
-  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  if (distort) {
-    const ws = ctx.createWaveShaper();
-    ws.curve = _distCurve;
-    osc.connect(ws); ws.connect(g);
-  } else {
-    osc.connect(g);
-  }
-  g.connect(ctx.destination);
-  osc.start(t); osc.stop(t + dur + 0.02);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  if (distort) { const ws = ctx.createWaveShaper(); ws.curve = _distCurve; osc.connect(ws); ws.connect(g); }
+  else { osc.connect(g); }
+  g.connect(ctx.destination); osc.start(t); osc.stop(t + dur + 0.02);
 }
 
 function playAnimeSfx(kind, delayMs = 0) {
-  if (!sfxOn || !kind) return;
+  if (localStorage.getItem('dc_sfx') !== '1' || !kind) return;
   setTimeout(() => {
     try {
       const ctx = getAudio();
       const t = ctx.currentTime + 0.01;
-
       if (kind === 'slash') {
-        // Corte rápido de katana + impacto seco
         noiseBurst(ctx, t, 0.16, 'bandpass', 3400, 380, 2.2, 0.24);
         toneDrop(ctx, t, 0.09, 'sawtooth', 1950, 720, 0.05);
         toneDrop(ctx, t + 0.04, 0.14, 'sine', 160, 42, 0.26, true);
-      }
-      else if (kind === 'crit') {
-        // BAKI bone-crunch heavy blow + shockwave subgrave
+      } else if (kind === 'crit') {
         noiseBurst(ctx, t, 0.075, 'bandpass', 1850, 520, 1.4, 0.36, true);
         noiseBurst(ctx, t + 0.02, 0.28, 'lowpass', 900, 110, 1.0, 0.24);
         toneDrop(ctx, t, 0.36, 'sine', 145, 25, 0.42, true);
         toneDrop(ctx, t, 0.11, 'triangle', 680, 110, 0.16);
-      }
-      else if (kind === 'parry') {
-        // Clássico "KIIIN!!" metálico de anime
+      } else if (kind === 'parry') {
         [1520, 2410, 3890, 5340].forEach((freq, i) => {
           toneDrop(ctx, t, 0.46 - i * 0.04, i % 2 ? 'triangle' : 'sine', freq, freq * 0.96, 0.09 / (i + 1));
         });
         noiseBurst(ctx, t, 0.045, 'highpass', 4200, 7000, 1.0, 0.25);
         toneDrop(ctx, t, 0.14, 'sine', 210, 55, 0.25, true);
-      }
-      else if (kind === 'magic') {
-        // Rajada arcana ressonante + detonação
+      } else if (kind === 'magic') {
         toneDrop(ctx, t, 0.28, 'sawtooth', 540, 120, 0.11);
         toneDrop(ctx, t, 0.28, 'sawtooth', 553, 116, 0.10);
         toneDrop(ctx, t, 0.16, 'sine', 1100, 2600, 0.07);
         noiseBurst(ctx, t + 0.06, 0.26, 'bandpass', 1600, 240, 4.0, 0.22);
         toneDrop(ctx, t + 0.07, 0.25, 'sine', 130, 36, 0.26, true);
-      }
-      else if (kind === 'ult') {
-        // Riser de despertar + Anime Bass Drop massivo ("DOOOON!!")
+      } else if (kind === 'ult') {
         noiseBurst(ctx, t, 0.13, 'highpass', 400, 4200, 1.6, 0.22);
         toneDrop(ctx, t + 0.10, 0.68, 'sine', 115, 22, 0.48, true);
         toneDrop(ctx, t + 0.10, 0.55, 'sawtooth', 165, 32, 0.14, true);
         noiseBurst(ctx, t + 0.11, 0.42, 'lowpass', 1400, 120, 1.2, 0.28, true);
         toneDrop(ctx, t + 0.11, 0.40, 'triangle', 1920, 1780, 0.07);
-      }
-      else if (kind === 'dodge') {
-        // Flash-step / Shunpo
+      } else if (kind === 'dodge') {
         noiseBurst(ctx, t, 0.18, 'bandpass', 500, 3600, 2.8, 0.22);
         toneDrop(ctx, t, 0.12, 'sine', 620, 1650, 0.05);
-      }
-      else if (kind === 'block') {
-        // Impacto pesado no escudo
+      } else if (kind === 'block') {
         toneDrop(ctx, t, 0.18, 'triangle', 380, 120, 0.22, true);
         toneDrop(ctx, t, 0.22, 'sine', 960, 820, 0.07);
         noiseBurst(ctx, t, 0.08, 'bandpass', 1200, 450, 2.0, 0.18);
-      }
-      else if (kind === 'hit') {
-        // Soco pesado recebido no estômago
+      } else if (kind === 'hit') {
         toneDrop(ctx, t, 0.22, 'sine', 115, 32, 0.36, true);
         noiseBurst(ctx, t, 0.12, 'lowpass', 650, 120, 1.0, 0.26, true);
-      }
-      else if (kind === 'finish') {
-        // KO Dramático de final de luta
+      } else if (kind === 'finish') {
         noiseBurst(ctx, t, 0.10, 'bandpass', 2000, 400, 1.2, 0.35, true);
         toneDrop(ctx, t, 0.72, 'sine', 105, 19, 0.46, true);
         noiseBurst(ctx, t + 0.05, 0.50, 'lowpass', 850, 90, 1.0, 0.22);
       }
     } catch (e) {}
   }, delayMs);
-}
-
-function toggleSfx() {
-  sfxOn = !sfxOn;
-  localStorage.setItem('dc_sfx', sfxOn ? '1' : '0');
-  syncBtn();
-  if (sfxOn) playAnimeSfx('parry', 0);
 }
 
 playAnimeSfx('__SFX_1__', 0);
@@ -1944,35 +2271,146 @@ def render_arena(enemy):
 
 
 # ============================================================
-# TELAS: MENU, HUD, EVENTOS, RELÍQUIAS
+# TELAS: MENU (SELEÇÃO + RANKING + ESTATÍSTICAS)
 # ============================================================
-def render_menu():
-    st.markdown("<div class='castle-title'>Dark Castle</div>", unsafe_allow_html=True)
-    st.markdown("<div class='castle-jp'>黒城覚醒 · ASCENSÃO v3.5</div>", unsafe_allow_html=True)
-    st.markdown("""
-<div class="lore-card">
-  <span class="lore-title">📜 A ARENA DA LUA DE SANGUE</span>
-  Cinco andares. Cinco chefes despertos. Leia a intenção dos monstros, encaixe
-  <b>Parries Perfeitos</b>, quebre posturas e libere seu <b>Despertar</b> para tomar o Trono Eterno.
+def render_ranking_and_stats():
+    summary, per_class = get_global_stats()
+    total_runs = summary["total_runs"] or 0
+    victories  = summary["victories"] or 0
+    win_rate   = (victories / total_runs * 100) if total_runs > 0 else 0.0
+    best_score = f"{summary['best_score']:.1f}" if summary["best_score"] is not None else "—"
+
+    st.markdown(f"""
+<div class="kpi-grid">
+  <div class="kpi-box"><div class="kpi-val">{total_runs}</div><div class="kpi-lbl">Partidas</div></div>
+  <div class="kpi-box"><div class="kpi-val">{victories}</div><div class="kpi-lbl">Vitórias</div></div>
+  <div class="kpi-box"><div class="kpi-val">{win_rate:.0f}%</div><div class="kpi-lbl">Taxa Vitória</div></div>
+  <div class="kpi-box"><div class="kpi-val">{best_score}</div><div class="kpi-lbl">Recorde (Ajust.)</div></div>
 </div>""", unsafe_allow_html=True)
 
-    st.markdown("<div class='section-hdr'>Escolha sua linhagem</div>", unsafe_allow_html=True)
-    cols = st.columns(2)
-    for idx, (name, data) in enumerate(CLASSES.items()):
-        with cols[idx % 2]:
-            st.markdown(
-                f'<div class="manga-card" style="border-left:4px solid {data["color"]}">'
-                f'<div style="display:flex;justify-content:space-between;align-items:center">'
-                f'<div class="class-name">{data["icon"]} {name}</div>'
-                f'<span style="font-family:Noto Sans JP,sans-serif;font-size:.75rem;color:{data["color"]}">{data["jp"]}</span>'
-                f'</div>'
-                f'<div class="class-desc">{data["desc"]}</div>'
-                f'{build_stat_bars(data["stats"])}</div>',
-                unsafe_allow_html=True
-            )
-            if st.button(f"{data['icon']} Jogar como {name}", key=f"start_{name}"):
-                start_game(name)
+    st.markdown("<div class='section-hdr'>🏆 Hall dos Campeões — Menor Nº de Golpes</div>", unsafe_allow_html=True)
+    c_filter = st.radio(
+        "Filtrar Ranking por Classe",
+        ["Todas", "Guerreiro", "Mago", "Berserker", "Assassino"],
+        horizontal=True,
+        label_visibility="collapsed",
+        key="rank_filter"
+    )
+    rows = get_ranking(class_filter=c_filter, limit=10)
 
+    if not rows:
+        st.markdown("""
+<div class="manga-card" style="text-align:center;color:#a89ab5;font-size:.86rem">
+  ⚔️ Nenhum guerreiro conquistou os 5 andares ainda neste filtro.<br>
+  <b>Seja o primeiro a cravar seu nome no Top 1!</b>
+</div>""", unsafe_allow_html=True)
+    else:
+        medals = {1: "🥇", 2: "🥈", 3: "🥉"}
+        body_html = ""
+        for idx, r in enumerate(rows, start=1):
+            cls_info = CLASSES.get(r["hero_class"], {})
+            icon = cls_info.get("icon", "⚔️")
+            tr_cls = f"top{idx}" if idx <= 3 else ""
+            pos = medals.get(idx, f"#{idx}")
+            body_html += (
+                f"<tr class='{tr_cls}'>"
+                f"<td>{pos}</td>"
+                f"<td>{r['player_name']}</td>"
+                f"<td>{icon} {r['hero_class']}</td>"
+                f"<td><span class='score-pill'>{r['adjusted_hits']:.1f}</span></td>"
+                f"<td>{r['hits_used']}</td>"
+                f"<td>✨ {r['relics_count']}</td>"
+                f"<td style='color:#9a8da3;font-size:.74rem'>{r['created_at']}</td>"
+                f"</tr>"
+            )
+        st.markdown(f"""
+<table class="rank-table">
+  <thead>
+    <tr>
+      <th>#</th><th>Lutador</th><th>Classe</th><th>Score Ajust.</th><th>Golpes</th><th>Relíquias</th><th>Data</th>
+    </tr>
+  </thead>
+  <tbody>{body_html}</tbody>
+</table>""", unsafe_allow_html=True)
+
+    # Estatísticas por classe
+    st.markdown("<div class='section-hdr' style='margin-top:14px'>📊 Desempenho por Linhagem</div>", unsafe_allow_html=True)
+    ccols = st.columns(4)
+    for idx, (cname, cdata) in enumerate(CLASSES.items()):
+        st_row = per_class.get(cname, {})
+        c_runs = st_row.get("runs", 0) or 0
+        c_wins = st_row.get("wins", 0) or 0
+        c_best = f"{st_row['best_hits']}g" if st_row.get("best_hits") is not None else "—"
+        with ccols[idx]:
+            st.markdown(f"""
+<div class="kpi-box" style="border-top-color:{cdata['color']}">
+  <div style="font-size:.82rem;font-weight:700;color:{cdata['color']}">{cdata['icon']} {cname}</div>
+  <div style="font-size:.76rem;color:#fff;margin-top:3px">{c_wins}V / {c_runs}P</div>
+  <div style="font-size:.7rem;color:#9a8da3">Melhor: {c_best}</div>
+  <div style="font-size:.68rem;color:#00f0ff">Peso: {cdata['rank_weight']:.2f}x</div>
+</div>""", unsafe_allow_html=True)
+
+    st.markdown("""
+<div class="balance-note">
+  <b>⚖️ Como funciona o Ranking Justo:</b> Cada ação em combate conta <b>+1 golpe</b>. Ao zerar os 5 andares,
+  calculamos <b>Score Ajustado = Golpes Reais × Peso da Classe</b> (Guerreiro 0.82x · Assassino 0.95x · Berserker 1.00x · Mago 1.08x).
+  <b>Quanto menor o Score Ajustado, maior sua posição no Top 10!</b>
+</div>""", unsafe_allow_html=True)
+
+
+def render_menu():
+    st.markdown("<div class='castle-title'>Dark Castle</div>", unsafe_allow_html=True)
+    st.markdown("<div class='castle-jp'>黒城覚醒 · ASCENSÃO v4.0</div>", unsafe_allow_html=True)
+    render_audio_bar()
+
+    tab_play, tab_rank = st.tabs(["⚔️ ESCOLHER LUTADOR", "🏆 RANKING & ESTATÍSTICAS"])
+
+    with tab_play:
+        st.markdown("""
+<div class="lore-card">
+  <span class="lore-title">📜 A ARENA DA LUA DE SANGUE</span>
+  Cinco andares. Cinco chefes despertos. Vença o castelo com o <b>menor número de golpes</b>
+  para cravar seu nome no topo do Ranking Mundial.
+</div>""", unsafe_allow_html=True)
+
+        player_name = st.text_input(
+            "🪪 NOME DO LUTADOR (PARA O RANKING)",
+            value=st.session_state.get("player_name", ""),
+            placeholder="Ex: BakiHanma, Gustavo, ReiDasSombras...",
+            max_chars=22,
+            key="menu_player_name"
+        )
+        st.session_state.player_name = player_name
+
+        st.markdown("<div class='section-hdr'>Escolha sua linhagem</div>", unsafe_allow_html=True)
+        _, per_class = get_global_stats()
+        cols = st.columns(2)
+        for idx, (name, data) in enumerate(CLASSES.items()):
+            c_stat = per_class.get(name, {})
+            best_str = f"Recorde: {c_stat['best_hits']} golpes" if c_stat.get("best_hits") else "Sem vitórias ainda"
+            with cols[idx % 2]:
+                st.markdown(
+                    f'<div class="manga-card" style="border-left:4px solid {data["color"]}">'
+                    f'<div style="display:flex;justify-content:space-between;align-items:center">'
+                    f'<div class="class-name">{data["icon"]} {name}</div>'
+                    f'<span style="font-family:Noto Sans JP,sans-serif;font-size:.75rem;color:{data["color"]}">{data["jp"]}</span>'
+                    f'</div>'
+                    f'<div class="class-desc">{data["desc"]}</div>'
+                    f'{build_stat_bars(data["stats"])}'
+                    f'<div class="class-meta-mini">⚖️ Peso Ranking: <b>{data["rank_weight"]:.2f}x</b> · 🏆 {best_str}</div>'
+                    f'</div>',
+                    unsafe_allow_html=True
+                )
+                if st.button(f"{data['icon']} Jogar como {name}", key=f"start_{name}"):
+                    start_game(name, player_name)
+
+    with tab_rank:
+        render_ranking_and_stats()
+
+
+# ============================================================
+# HUD, EVENTOS E RELÍQUIAS
+# ============================================================
 def render_hero_panel():
     ss = st.session_state
     hp_pct = ss.hp / ss.max_hp
@@ -1981,6 +2419,7 @@ def render_hero_panel():
     is_fury = ss.hero_class == "Berserker" and hp_pct < 0.25
     w_col = rarity_color(ss.weapon.get('rarity', 'comum'))
     a_col = rarity_color(ss.armor.get('rarity', 'comum'))
+    adj_now = calc_adjusted_hits(ss.hits_used, ss.hero_class)
 
     badges = ""
     if is_fury:                          badges += ' <span class="fury-badge">⚡ FÚRIA</span>'
@@ -1999,9 +2438,12 @@ def render_hero_panel():
 
     st.markdown(f"""
 <div class="hero-hud {low_cls}">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-    <span class="hero-name">{CLASSES[ss.hero_class]['icon']} {ss.hero_class.upper()} {badges}</span>
-    <span class="hero-gold">💰 {ss.gold}G</span>
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+    <span class="hero-name">{CLASSES[ss.hero_class]['icon']} {ss.player_name} · {ss.hero_class.upper()} {badges}</span>
+    <div>
+      <span class="hits-pill" title="Score Ajustado no Ranking">🥊 {ss.hits_used} GOLPES ({adj_now:.1f})</span>
+      <span class="hero-gold">💰 {ss.gold}G</span>
+    </div>
   </div>
   <div class="stat-row"><span class="stat-label">❤️ VIDA</span>{render_bar(hp_pct,'hp')}<span class="stat-val">{ss.hp}/{ss.max_hp}</span></div>
   <div class="stat-row"><span class="stat-label">🔮 MANA</span>{render_bar(mp_pct,'mp')}<span class="stat-val">{ss.mana}/{ss.max_mana}</span></div>
@@ -2314,6 +2756,7 @@ def render_log():
 
 def render_game():
     ss = st.session_state
+    render_audio_bar()
     st.markdown(f'<div class="floor-wrapper"><div class="floor-badge"><span>⚔️ ANDAR {ss.floor}</span><span class="floor-jp-tag">第{ss.floor}階層</span></div></div>', unsafe_allow_html=True)
     render_hero_panel()
     tab_c, tab_i, tab_m = st.tabs(["⚔️ COMBATE", "🎒 MOCHILA", "🛒 MERCADO"])
@@ -2324,6 +2767,7 @@ def render_game():
 
 def render_gameover():
     ss = st.session_state
+    render_audio_bar()
     ss.arena_anim = ANIM_HERO_DEATH
     render_arena(None)
     st.markdown(f"""
@@ -2331,31 +2775,37 @@ def render_gameover():
   <div class="gameover-title">DERROTA</div>
   <div style="color:#a88da8;font-size:.92rem;margin:6px 0 14px">敗北 · O castelo devorou mais uma alma.</div>
   <div class="gameover-stats">
-    <div>🏰 Andar alcançado: <b style="color:var(--gold-lt)">{ss.floor}</b></div>
+    <div>🪪 Lutador: <b style="color:var(--gold-lt)">{ss.player_name}</b></div>
+    <div>🧙 Classe: <b style="color:var(--gold-lt)">{ss.hero_class}</b></div>
+    <div>🏰 Andar alcançado: <b style="color:var(--gold-lt)">{ss.floor}/5</b></div>
+    <div>🥊 Golpes desferidos: <b style="color:var(--gold-lt)">{ss.hits_used}</b></div>
     <div>⚔️ Inimigos abatidos: <b style="color:var(--gold-lt)">{ss.total_kills}</b></div>
     <div>✨ Relíquias coletadas: <b style="color:var(--gold-lt)">{len(ss.relics)}</b></div>
-    <div>💰 Ouro acumulado: <b style="color:var(--gold-lt)">{ss.gold_earned}G</b></div>
-    <div>🧙 Classe: <b style="color:var(--gold-lt)">{ss.hero_class}</b></div>
   </div>
 </div>""", unsafe_allow_html=True)
-    if st.button("🔄 RECOMEÇAR A JORNADA"):
-        reset_state(); st.rerun()
+    if st.button("🔄 VOLTAR AO MENU & RANKING"):
+        reset_to_menu(); st.rerun()
 
 def render_victory():
     ss = st.session_state
+    render_audio_bar()
+    adj = calc_adjusted_hits(ss.hits_used, ss.hero_class)
+    w   = CLASSES[ss.hero_class]["rank_weight"]
     st.markdown(f"""
 <div class="gameover-wrap">
   <div class="gameover-title" style="color:#f5c542;text-shadow:4px 4px 0 #000,0 0 28px rgba(245,197,66,.8)">VITÓRIA!</div>
-  <div style="color:#d4c094;font-size:.92rem;margin:6px 0 14px">完全制覇 · O Rei Eterno caiu. O castelo agora responde ao seu nome.</div>
+  <div style="color:#d4c094;font-size:.92rem;margin:6px 0 14px">完全制覇 · O Rei Eterno caiu! Sua marca foi gravada no Ranking.</div>
   <div class="gameover-stats" style="border-color:#f5c542">
+    <div>🪪 Campeão: <b style="color:var(--gold-lt)">{ss.player_name}</b></div>
+    <div>🧙 Classe: <b style="color:var(--gold-lt)">{ss.hero_class}</b> (Peso {w:.2f}x)</div>
+    <div>🥊 Golpes Reais: <b style="color:var(--gold-lt)">{ss.hits_used}</b></div>
+    <div>🏆 Score Ajustado: <b style="color:#00f0ff;font-size:1.15rem">{adj:.1f}</b></div>
     <div>⚔️ Inimigos abatidos: <b style="color:var(--gold-lt)">{ss.total_kills}</b></div>
     <div>✨ Relíquias coletadas: <b style="color:var(--gold-lt)">{len(ss.relics)}</b></div>
-    <div>💰 Ouro acumulado: <b style="color:var(--gold-lt)">{ss.gold_earned}G</b></div>
-    <div>🧙 Classe: <b style="color:var(--gold-lt)">{ss.hero_class}</b></div>
   </div>
 </div>""", unsafe_allow_html=True)
-    if st.button("🏆 JOGAR NOVAMENTE"):
-        reset_state(); st.rerun()
+    if st.button("🏆 VER RANKING E JOGAR NOVAMENTE"):
+        reset_to_menu(); st.rerun()
 
 
 # ============================================================
