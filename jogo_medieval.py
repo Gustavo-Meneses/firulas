@@ -14,7 +14,7 @@ st.set_page_config(
 )
 
 # ============================================================
-# CSS GLOBAL — DARK SHONEN / PAINEL DE MANGÁ
+# CSS GLOBAL — DARK SHONEN / MANGÁ BRUTAL
 # ============================================================
 st.markdown("""
 <style>
@@ -34,10 +34,9 @@ html, body, [data-testid="stAppViewContainer"] {
   font-family: 'Rajdhani', sans-serif;
 }
 
-/* Fundo com textura halftone (retícula de mangá) + brilho carmesim */
 [data-testid="stAppViewContainer"] {
   background-image:
-    radial-gradient(circle at 50% -10%, rgba(255, 30, 66, 0.22), transparent 55%),
+    radial-gradient(circle at 50% -10%, rgba(255, 30, 66, 0.24), transparent 55%),
     radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
   background-size: 100% 100%, 10px 10px;
 }
@@ -46,7 +45,7 @@ html, body, [data-testid="stAppViewContainer"] {
 [data-testid="stDecoration"], [data-testid="stStatusWidget"] { display: none !important; }
 [data-testid="block-container"] { padding: 1.2rem 1rem 3rem; max-width: 840px; margin: auto; }
 
-/* ── TABS ESTILO JRPG ── */
+/* ── TABS ── */
 .stTabs [data-baseweb="tab-list"] {
   gap: 6px; background: #0c0910; border: 2px solid #261c30;
   padding: 5px; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
@@ -64,16 +63,12 @@ html, body, [data-testid="stAppViewContainer"] {
 }
 .stTabs [data-baseweb="tab-panel"] { padding-top: .9rem; }
 
-/* ── BOTÕES ESTILO ANIME / MANGÁ ── */
+/* ── BOTÕES ── */
 div[data-testid="stButton"] > button {
   font-family: 'Rajdhani', sans-serif !important;
-  font-weight: 700 !important;
-  font-size: .88rem !important;
-  letter-spacing: .09em !important;
-  text-transform: uppercase;
-  width: 100% !important;
-  padding: 10px 10px !important;
-  border-radius: 3px !important;
+  font-weight: 700 !important; font-size: .88rem !important;
+  letter-spacing: .09em !important; text-transform: uppercase;
+  width: 100% !important; padding: 10px 10px !important; border-radius: 3px !important;
   color: #fff !important;
   background: linear-gradient(135deg, #251a30 0%, #150e1c 100%) !important;
   border: 2px solid #f5c542 !important;
@@ -94,7 +89,6 @@ div[data-testid="stButton"] > button:disabled {
   box-shadow: 2px 2px 0 #000 !important; transform: none !important;
 }
 
-/* Cores contextuais dos botões de combate */
 .btn-atk div[data-testid="stButton"] > button {
   background: linear-gradient(135deg, #c90f2e 0%, #6b0014 100%) !important;
   border-color: #ff6b81 !important;
@@ -143,7 +137,7 @@ div[data-testid="stButton"] > button:disabled {
 }
 .floor-jp-tag { color: var(--gold) !important; font-family: 'Noto Sans JP', sans-serif !important; font-size: .78rem !important; }
 
-/* ── PAINEL DO HERÓI (HUD SHONEN) ── */
+/* ── HUD HERÓI ── */
 .hero-hud {
   background: linear-gradient(135deg, #17101f 0%, #0d0912 100%);
   border: 2px solid #352445; border-left: 5px solid var(--crimson);
@@ -197,7 +191,7 @@ div[data-testid="stButton"] > button:disabled {
 }
 @keyframes pulse-red { 0%,100% { box-shadow: 0 0 6px var(--crimson); } 50% { box-shadow: 0 0 18px #ff5277; } }
 
-/* ── BARRA TÁTICA DO INIMIGO ── */
+/* ── BARRA INIMIGO ── */
 .enemy-stats-bar {
   background: linear-gradient(135deg, #1b0b12, #0d070c);
   border: 2px solid #591625; border-right: 5px solid var(--crimson);
@@ -227,7 +221,7 @@ div[data-testid="stButton"] > button:disabled {
   font-weight: 700; padding: 1px 8px; border: 1px solid #fff; transform: skewX(-10deg);
 }
 
-/* ── CARDS DE MANGÁ (CLASSES, EVENTOS, RELÍQUIAS, INV, MERCADO) ── */
+/* ── CARDS MANGÁ ── */
 .manga-card {
   background: linear-gradient(140deg, #171020 0%, #0d0914 100%);
   border: 2px solid #352445; padding: 15px; margin-bottom: 10px;
@@ -395,11 +389,11 @@ MARKET_POOL = {
 }
 
 LORE_PER_FLOOR = {
-    1: "O portão rangeu ao fechar atrás de você. O cheiro de ferro e pedra úmida anuncia o primeiro teste.",
-    2: "As tochas oscilam em violeta. Nas paredes, cortes profundos — lâminas de quem tentou fugir.",
-    3: "Inscrição na pedra: 'Os que atravessaram este salão deixaram sua humanidade nos degraus.'",
-    4: "A pressão atmosférica esmaga o peito. Uma aura carmesim pulsa acima das nuvens de cinza.",
-    5: "Topo da torre. Sob a Lua de Sangue, o Trono Eterno aguarda quem sobreviver ao último duelo.",
+    1: "O portão rangeu ao fechar atrás de você. O cheiro de ferro e sangue seco anuncia a arena.",
+    2: "As tochas oscilam em violeta. Nas paredes, marcas de socos e lâminas na pedra maciça.",
+    3: "Inscrição na rocha: 'Aqui não sobrevivem heróis — apenas os mais fortes da terra.'",
+    4: "A pressão do ar dobra o joelho dos fracos. Uma aura esmagadora desce do salão superior.",
+    5: "Topo da torre. Sob a Lua de Sangue, o Trono Eterno aguarda o vencedor do combate final.",
 }
 
 RARITY_COLORS = {
@@ -559,6 +553,7 @@ def init_state():
         'total_kills': 0, 'gold_earned': 0,
         'arena_anim': ANIM_NONE, 'arena_dmg_hero': None, 'arena_dmg_enemy': None,
         'arena_dmg_kind': '', 'arena_impact': False, 'arena_vfx': '',
+        'arena_sfx': '', 'arena_sfx2': '', 'arena_jp_sfx': '',
         'arena_callout': '', 'arena_cutin': None,
         'arena_prev_hero_hp': None, 'arena_prev_enemy_hp': None,
         'dying_enemy': None,
@@ -583,7 +578,8 @@ def start_game(role: str):
         'inventory': [], 'market_stock': [], 'total_kills': 0, 'gold_earned': 120,
         'enemy': None, 'arena_anim': ANIM_NONE, 'arena_dmg_hero': None,
         'arena_dmg_enemy': None, 'arena_dmg_kind': '', 'arena_impact': False,
-        'arena_vfx': '', 'arena_callout': '', 'arena_cutin': None,
+        'arena_vfx': '', 'arena_sfx': '', 'arena_sfx2': '', 'arena_jp_sfx': '',
+        'arena_callout': '', 'arena_cutin': None,
         'arena_prev_hero_hp': None, 'arena_prev_enemy_hp': None, 'dying_enemy': None,
         'log': [{"t": time.strftime('%H:%M'), "msg": f"⚔️ {role} entra no Castelo das Sombras...", "kind": "level"}],
     })
@@ -591,7 +587,7 @@ def start_game(role: str):
 
 
 # ============================================================
-# MOTOR DE COMBATE TÁTICO (COM TRIGGERS DE VFX ANIME)
+# MOTOR DE COMBATE TÁTICO (COM DISPARO DE SFX ANIME EM 2 TEMPOS)
 # ============================================================
 def _apply_posture_damage(en: dict, amount: int) -> bool:
     if amount <= 0 or en.get("stunned"):
@@ -602,6 +598,9 @@ def _apply_posture_damage(en: dict, amount: int) -> bool:
         en["status"]["vulnerable"] = 2
         st.session_state.arena_impact = True
         st.session_state.arena_callout = "BREAK!!"
+        st.session_state.arena_jp_sfx = "バキッ!!"
+        if st.session_state.arena_sfx not in ("ult", "parry"):
+            st.session_state.arena_sfx = "crit"
         log(f"💥 QUEBRA DE POSTURA! {en['name']} está ATORDOADO e VULNERÁVEL (+40% dano)!", "ult")
         return True
     return False
@@ -613,6 +612,8 @@ def _check_boss_phase2(en: dict):
         en["posture"] = en["max_posture"]
         en["status"]["bleed"] = max(0, en["status"]["bleed"] - 1)
         st.session_state.arena_impact = True
+        st.session_state.arena_sfx2 = "ult"
+        st.session_state.arena_jp_sfx = "ドォン!!"
         st.session_state.arena_cutin = ("FASE 2: DESPERTAR!", "狂気 · AURA LIBERADA", "#ff1e42")
         log(f"🔥 {en['name']} entrou em FASE 2! Ataque aumentado e aura enfurecida!", "crit")
 
@@ -641,6 +642,8 @@ def _handle_enemy_death(en: dict, total_dmg: int, dmg_kind: str):
     ss.arena_anim      = ANIM_ENEMY_DEATH
     ss.arena_impact    = True
     ss.arena_callout   = "FINISH!!"
+    ss.arena_jp_sfx    = "ドォォン!!"
+    ss.arena_sfx2      = "finish"
     ss.arena_dmg_enemy = total_dmg if total_dmg > 0 else None
     ss.arena_dmg_kind  = dmg_kind
     ss.arena_dmg_hero  = None
@@ -684,6 +687,10 @@ def _calc_hero_damage(base_dmg: float, en: dict, force_crit: bool = False) -> tu
     if is_crit:
         dmg *= 1.6
         ss.arena_impact = True
+        if ss.arena_sfx not in ("ult", "parry"):
+            ss.arena_sfx = "crit"
+        if not ss.arena_jp_sfx:
+            ss.arena_jp_sfx = "バキッ!!"
         if not ss.arena_callout:
             ss.arena_callout = "CRIT!!"
         log("💥 ACERTO CRÍTICO!", "crit")
@@ -700,6 +707,9 @@ def execute_turn(action: str):
     ss.arena_prev_enemy_hp = en["hp"]
     ss.arena_impact  = False
     ss.arena_vfx     = ""
+    ss.arena_sfx     = ""
+    ss.arena_sfx2    = ""
+    ss.arena_jp_sfx  = ""
     ss.arena_callout = ""
     ss.arena_cutin   = None
 
@@ -715,12 +725,14 @@ def execute_turn(action: str):
 
     # ── 1. AÇÃO DO JOGADOR ──
     if action == "attack":
+        ss.arena_sfx = "slash"
+        ss.arena_vfx = "slash"
+        ss.arena_jp_sfx = "ザンッ!"
         raw = base_atk + random.randint(4, 13)
         dealt_dmg, is_crit = _calc_hero_damage(raw, en)
         en["hp"] -= dealt_dmg
         add_overdrive(22)
         ss.mana = min(ss.max_mana, ss.mana + 10)
-        ss.arena_vfx = "slash"
         if has_relic("lamina_sedenta"):
             ss.hp = max(1, ss.hp - max(1, int(ss.max_hp * 0.04)))
 
@@ -735,6 +747,7 @@ def execute_turn(action: str):
         if ss.hero_class == "Assassino" and random.random() < 0.20 and not en["stunned"]:
             en["stunned"] = True
             ss.arena_callout = "STUN!!"
+            ss.arena_sfx = "crit"
             log("⚡ Golpe preciso atordoou o inimigo!", "crit")
             hero_anim = ANIM_ENEMY_STUN
 
@@ -759,16 +772,17 @@ def execute_turn(action: str):
             if en["hp"] <= 0:
                 break
             if ss.hero_class == "Guerreiro":
+                ss.arena_sfx = "crit"; ss.arena_vfx = "slash"; ss.arena_jp_sfx = "ガキン!!"
                 raw = base_atk * 1.15 + random.randint(6, 14)
                 d, _ = _calc_hero_damage(raw, en)
                 en["hp"] -= d; dealt_dmg += d
                 turn_dmg_reduction = 0.30
                 _apply_posture_damage(en, 2 + posture_bonus)
                 hero_anim = ANIM_HERO_BLOCK
-                ss.arena_vfx = "slash"
                 log(f"🛡️ Golpe Escudado causou {d} de dano e abalou a guarda!", "magic")
 
             elif ss.hero_class == "Mago":
+                ss.arena_sfx = "magic"; ss.arena_vfx = "magic"; ss.arena_jp_sfx = "ズォォン!!"
                 raw = base_atk + 28 + random.randint(6, 16)
                 if is_rare:
                     raw *= 1.7
@@ -778,10 +792,10 @@ def execute_turn(action: str):
                 _apply_posture_damage(en, 1 + posture_bonus)
                 hero_anim = ANIM_HERO_MAGIC
                 dmg_kind = "dmg-magic"
-                ss.arena_vfx = "magic"
                 log(f"🔥 Chama Arcana causou {d} de dano mágico + Queimadura!", "magic")
 
             elif ss.hero_class == "Berserker":
+                ss.arena_sfx = "crit"; ss.arena_vfx = "slash"; ss.arena_jp_sfx = "ゴキッ!!"
                 hp_cost = max(2, int(ss.hp * 0.06))
                 ss.hp = max(1, ss.hp - hp_cost)
                 raw = base_atk * 1.55 + random.randint(8, 18)
@@ -791,10 +805,10 @@ def execute_turn(action: str):
                 _apply_posture_damage(en, 1 + posture_bonus)
                 add_overdrive(15)
                 hero_anim = ANIM_HERO_FURY
-                ss.arena_vfx = "slash"
                 log(f"🩸 Corte Sangrento (-{hp_cost} HP) causou {d} de dano + Sangramento!", "crit")
 
             elif ss.hero_class == "Assassino":
+                ss.arena_sfx = "slash"; ss.arena_vfx = "slash"; ss.arena_jp_sfx = "シュッ!!"
                 has_debuff = any(en["status"][k] > 0 for k in ("bleed", "burn", "poison", "vulnerable")) or en["stunned"]
                 raw = base_atk * 1.25 + random.randint(5, 14)
                 d, _ = _calc_hero_damage(raw, en, force_crit=has_debuff)
@@ -802,7 +816,6 @@ def execute_turn(action: str):
                 en["status"]["poison"] += 3
                 _apply_posture_damage(en, 1 + posture_bonus)
                 hero_anim = ANIM_HERO_ATTACK
-                ss.arena_vfx = "slash"
                 log(f"☠️ Lâmina Sombria causou {d} de dano + Veneno!", "magic")
         add_overdrive(20)
 
@@ -811,6 +824,7 @@ def execute_turn(action: str):
         turn_dmg_reduction = 0.60
         ss.mana = min(ss.max_mana, ss.mana + 15)
         add_overdrive(25)
+        ss.arena_sfx = "block"
         hero_anim = ANIM_HERO_BLOCK
         log("🛡️ Postura Defensiva! (-60% dano, +15 Mana, pronto para Parry)", "magic")
 
@@ -821,6 +835,8 @@ def execute_turn(action: str):
         ss.overdrive = 0
         ss.arena_impact = True
         ss.arena_vfx = "ult"
+        ss.arena_sfx = "ult"
+        ss.arena_jp_sfx = "ドォォン!!"
         ss.arena_cutin = (c["ult_name"].upper(), f"{c['ult_jp']} · DESPERTAR {ss.hero_class.upper()}", c["color"])
 
         if ss.hero_class == "Guerreiro":
@@ -917,6 +933,9 @@ def execute_turn(action: str):
             add_overdrive(25)
             ss.arena_impact = True
             ss.arena_vfx = "parry"
+            ss.arena_sfx = "parry"
+            ss.arena_sfx2 = "crit"
+            ss.arena_jp_sfx = "キィン!!"
             ss.arena_callout = "PARRY!!"
             ss.arena_cutin = ("PARRY PERFEITO!", "見切り · CONTRA-ATAQUE", "#f5c542")
             _apply_posture_damage(en, 2)
@@ -939,6 +958,8 @@ def execute_turn(action: str):
             dealt_dmg += counter
             ss.arena_impact = True
             ss.arena_vfx = "parry"
+            ss.arena_sfx2 = "parry"
+            ss.arena_jp_sfx = "キィン!!"
             ss.arena_callout = "COUNTER!!"
             final_anim = ANIM_HERO_BLOCK
             log(f"🛡️ Bastião Absoluto anulou o golpe e devolveu {counter} de dano!", "ult")
@@ -951,6 +972,8 @@ def execute_turn(action: str):
             if not defending and random.random() < dodge_chance:
                 log("💨 Você esquivou do ataque inimigo!", "level")
                 ss.arena_callout = "DODGE!"
+                ss.arena_jp_sfx = "ヒュッ!"
+                ss.arena_sfx2 = "dodge"
                 add_overdrive(15)
                 if has_relic("instinto_sombrio"):
                     ss.hero_status["next_crit"] = True
@@ -963,10 +986,14 @@ def execute_turn(action: str):
                 if ss.hero_class == "Guerreiro" and random.random() < 0.20:
                     block_bonus = int(raw_e * 0.35)
                     ss.arena_callout = "BLOCK!"
+                    ss.arena_sfx2 = "block"
                     log("🛡️ Bloqueio passivo do Guerreiro!", "")
                     final_anim = ANIM_HERO_BLOCK
                 elif not defending:
                     final_anim = ANIM_HERO_HIT
+                    ss.arena_sfx2 = "hit"
+                else:
+                    ss.arena_sfx2 = "block"
 
                 mitigated = max(2, int((raw_e - total_def() - block_bonus) * (1.0 - turn_dmg_reduction)))
                 ss.hp -= mitigated
@@ -998,182 +1025,272 @@ def execute_turn(action: str):
         ss.hp = 0
         ss.arena_anim = ANIM_HERO_DEATH
         ss.arena_impact = True
+        ss.arena_sfx2 = "finish"
         ss.state = 'player_dead'
 
     st.rerun()
 
 
 # ============================================================
-# SPRITES ANIME CEL-SHADED EM SVG VETORIAL (100% CÓDIGO)
+# SPRITES ESTILO BAKI (ANATOMIA EXAGERADA + HACHURAS + VEIAS)
 # ============================================================
 HERO_SVGS = {
-    "Guerreiro": """
-    <svg viewBox="0 0 120 130" class="char-svg">
-      <!-- Capa carmesim esvoaçante -->
-      <path d="M44,44 L14,96 L36,92 L32,114 L64,98 Z" fill="#8b0018" stroke="#050408" stroke-width="3.2" stroke-linejoin="round"/>
-      <path d="M42,48 L22,88 L42,84 Z" fill="#c90f2e"/>
-      <!-- Espada Larga nas costas/mão -->
-      <polygon points="78,76 113,12 117,16 86,82" fill="#dce6f2" stroke="#050408" stroke-width="3" stroke-linejoin="round"/>
-      <polygon points="82,78 113,14 106,36 80,74" fill="#ffffff"/>
-      <rect x="70" y="74" width="22" height="6" rx="2" transform="rotate(-30 81 77)" fill="#f5c542" stroke="#050408" stroke-width="2.5"/>
-      <!-- Pernas -->
-      <path d="M44,86 L36,120 L50,120 L55,94 Z" fill="#3a4259" stroke="#050408" stroke-width="3"/>
-      <path d="M62,86 L72,120 L84,120 L72,88 Z" fill="#2b3145" stroke="#050408" stroke-width="3"/>
-      <!-- Peitoral cel-shaded -->
-      <path d="M36,44 L78,44 L74,88 L42,88 Z" fill="#4f5b78" stroke="#050408" stroke-width="3.2" stroke-linejoin="round"/>
-      <path d="M58,44 L78,44 L74,88 L58,88 Z" fill="#31394f"/>
-      <path d="M44,54 L70,54 L57,74 Z" fill="#f5c542" stroke="#050408" stroke-width="2.2"/>
-      <!-- Ombreiras -->
-      <path d="M26,46 L46,38 L44,58 L28,58 Z" fill="#6d7c9e" stroke="#050408" stroke-width="3"/>
-      <path d="M72,38 L92,46 L88,58 L72,58 Z" fill="#434d69" stroke="#050408" stroke-width="3"/>
-      <!-- Elmo sombrio + chifres + visor dourado -->
-      <path d="M42,20 L30,6 L48,16 Z" fill="#f5c542" stroke="#050408" stroke-width="2.6"/>
-      <path d="M74,20 L86,6 L68,16 Z" fill="#d4a017" stroke="#050408" stroke-width="2.6"/>
-      <path d="M42,18 C42,8 74,8 74,18 L76,42 L58,48 L40,42 Z" fill="#525f7d" stroke="#050408" stroke-width="3.2"/>
-      <path d="M58,10 C68,10 74,14 74,18 L76,42 L58,48 Z" fill="#333c52"/>
-      <polygon points="45,28 71,28 67,35 49,35" fill="#050408"/>
-      <rect x="49" y="30" width="8" height="3" fill="#ffe484"/>
-      <rect x="60" y="30" width="8" height="3" fill="#ffe484"/>
-    </svg>""",
-
-    "Mago": """
-    <svg viewBox="0 0 120 130" class="char-svg">
-      <!-- Círculo rúnico atrás -->
-      <circle cx="94" cy="34" r="17" fill="none" stroke="#00f0ff" stroke-width="2" stroke-dasharray="5 3" opacity="0.85"/>
-      <!-- Cajado arcano -->
-      <line x1="92" y1="36" x2="82" y2="120" stroke="#3a1c5a" stroke-width="6" stroke-linecap="round"/>
-      <line x1="92" y1="36" x2="82" y2="120" stroke="#050408" stroke-width="2" stroke-linecap="round"/>
-      <circle cx="94" cy="34" r="9" fill="#00f0ff" stroke="#050408" stroke-width="2.5"/>
-      <circle cx="91" cy="31" r="3" fill="#ffffff"/>
-      <!-- Manto esvoaçante -->
-      <path d="M36,46 L22,120 L84,120 L74,46 Z" fill="#2a114d" stroke="#050408" stroke-width="3.2" stroke-linejoin="round"/>
-      <path d="M54,46 L84,120 L56,120 Z" fill="#180830"/>
-      <!-- Detalhes neon no manto -->
-      <path d="M52,52 L44,116 M58,52 L66,116" stroke="#00f0ff" stroke-width="2.4"/>
-      <path d="M34,54 L76,54 L66,72 L44,72 Z" fill="#4c1d85" stroke="#050408" stroke-width="2.8"/>
-      <!-- Capuz pontudo estilo dark anime -->
-      <path d="M24,42 L54,4 L80,44 L56,52 Z" fill="#3a1669" stroke="#050408" stroke-width="3.2" stroke-linejoin="round"/>
-      <path d="M54,4 L80,44 L56,52 Z" fill="#220b42"/>
-      <!-- Rosto nas sombras + olhos ciano brilhantes -->
-      <path d="M40,26 L70,26 L66,46 L44,46 Z" fill="#050408"/>
-      <polygon points="46,34 54,36 47,39" fill="#00f0ff"/>
-      <polygon points="64,34 56,36 63,39" fill="#00f0ff"/>
-    </svg>""",
-
     "Berserker": """
-    <svg viewBox="0 0 120 130" class="char-svg">
-      <!-- Machado gigante -->
-      <line x1="30" y1="86" x2="104" y2="18" stroke="#5e361c" stroke-width="7" stroke-linecap="round"/>
-      <path d="M84,12 C104,6 116,24 108,46 L86,36 Z" fill="#cfd8e3" stroke="#050408" stroke-width="3.2" stroke-linejoin="round"/>
-      <path d="M98,14 C112,20 112,34 108,44 L96,38 Z" fill="#ff1e42"/>
-      <!-- Pernas -->
-      <path d="M36,86 L28,120 L46,120 L52,92 Z" fill="#36221c" stroke="#050408" stroke-width="3.2"/>
-      <path d="M60,86 L72,120 L88,120 L74,88 Z" fill="#241511" stroke="#050408" stroke-width="3.2"/>
-      <!-- Torso largo musculoso cel-shaded -->
-      <path d="M24,44 L86,44 L76,88 L36,88 Z" fill="#d99b72" stroke="#050408" stroke-width="3.2" stroke-linejoin="round"/>
-      <path d="M58,44 L86,44 L76,88 L56,88 Z" fill="#ad6f4b"/>
-      <!-- Cicatriz + pele de lobo no ombro -->
-      <line x1="40" y1="54" x2="66" y2="76" stroke="#ff1e42" stroke-width="3.5" stroke-linecap="round"/>
-      <path d="M20,42 L48,38 L44,58 L18,56 Z" fill="#4f2c24" stroke="#050408" stroke-width="3"/>
-      <!-- Cabelo espetado selvagem -->
-      <path d="M36,24 L30,8 L46,16 L54,4 L64,16 L78,8 L74,24 L82,30 L72,38 L36,38 Z" fill="#18121c" stroke="#050408" stroke-width="3"/>
-      <!-- Rosto feroz + olhos carmesim -->
-      <path d="M40,22 L70,22 L68,44 L55,48 L42,44 Z" fill="#d99b72" stroke="#050408" stroke-width="3"/>
-      <polygon points="44,30 53,33 45,35" fill="#ff1e42"/>
-      <polygon points="66,30 57,33 65,35" fill="#ff1e42"/>
-      <path d="M48,40 L62,40 L59,44 L51,44 Z" fill="#fff" stroke="#050408" stroke-width="1.5"/>
+    <svg viewBox="0 0 140 150" class="char-svg">
+      <!-- Machado gigante ensanguentado nas costas -->
+      <line x1="26" y1="112" x2="118" y2="18" stroke="#4a2816" stroke-width="8" stroke-linecap="round"/>
+      <line x1="26" y1="112" x2="118" y2="18" stroke="#050408" stroke-width="2.5"/>
+      <path d="M92,10 C122,4 138,26 126,56 L96,42 Z" fill="url(#steel-grad)" stroke="#050408" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M110,12 C130,20 132,38 126,54 L112,48 Z" fill="#b80020"/>
+      <path d="M96,20 L122,36" stroke="#ffffff" stroke-width="2" opacity=".7"/>
+
+      <!-- Pernas maciças de lutador -->
+      <path d="M40,98 L28,142 L54,142 L62,106 Z" fill="#2b1b18" stroke="#050408" stroke-width="3.5"/>
+      <path d="M74,106 L86,142 L110,142 L94,98 Z" fill="#1b100e" stroke="#050408" stroke-width="3.5"/>
+      <path d="M42,102 L34,136 L48,136 Z" fill="url(#ink-hatch)" opacity=".7"/>
+
+      <!-- Trapézios colossais estilo Yujiro/Hanma -->
+      <path d="M36,48 L54,30 L86,30 L104,48 Z" fill="url(#skin-baki)" stroke="#050408" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M68,30 L86,30 L104,48 L68,48 Z" fill="url(#cross-hatch)" opacity=".55"/>
+
+      <!-- Braço esquerdo monstruoso + veias -->
+      <path d="M14,56 C10,42 30,38 42,48 L44,82 L22,94 L10,80 Z" fill="url(#skin-baki)" stroke="#050408" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M18,52 C26,56 32,64 28,74" fill="none" stroke="#050408" stroke-width="2.2"/>
+      <path d="M22,64 L27,70 L24,78 M32,58 L35,68" fill="none" stroke="#8b2020" stroke-width="1.5"/>
+      <path d="M16,54 C20,46 28,44 34,47" fill="none" stroke="#fff3e0" stroke-width="2.2" stroke-linecap="round"/>
+
+      <!-- Braço direito estriado -->
+      <path d="M98,48 C112,38 130,44 126,64 L124,90 L102,94 L94,74 Z" fill="url(#skin-baki-dk)" stroke="#050408" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M104,54 L120,66 M106,62 L120,74" stroke="#050408" stroke-width="1.8"/>
+      <path d="M108,50 L124,62 L120,86 L102,88 Z" fill="url(#ink-hatch)" opacity=".55"/>
+
+      <!-- Torso hiper-definido (Peitoral quadrado + 8-pack + hachura) -->
+      <path d="M34,46 L106,46 L94,102 L46,102 Z" fill="url(#skin-baki)" stroke="#050408" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M70,46 L106,46 L94,102 L70,102 Z" fill="url(#cross-hatch)" opacity=".42"/>
+      <!-- Linhas musculares (Peitoral + Serrátil + Abdômen) -->
+      <path d="M38,66 Q54,74 69,66 Q84,74 100,66" fill="none" stroke="#050408" stroke-width="3"/>
+      <line x1="70" y1="48" x2="70" y2="98" stroke="#050408" stroke-width="2.6"/>
+      <path d="M54,76 L86,76 M55,85 L85,85 M57,94 L83,94" stroke="#050408" stroke-width="2.4"/>
+      <path d="M40,56 L56,52 M42,61 L58,58 M82,52 L98,56" stroke="#050408" stroke-width="1.4"/>
+      <!-- Cicatriz diagonal + brilho de suor -->
+      <line x1="42" y1="52" x2="84" y2="86" stroke="#ff1e42" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M42,50 Q54,48 64,53" fill="none" stroke="#fff3e0" stroke-width="2.5" stroke-linecap="round"/>
+
+      <!-- Pescoço de touro com tendões -->
+      <path d="M56,34 L62,48 M84,34 L78,48 M70,38 L70,47" stroke="#050408" stroke-width="2.2"/>
+
+      <!-- Cabelo selvagem estilo Yujiro Hanma -->
+      <path d="M44,32 L28,12 L48,18 L52,2 L66,14 L78,2 L84,18 L108,10 L94,30 L102,40 L88,42 L50,42 Z" fill="#2b080e" stroke="#050408" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M52,2 L66,14 L78,2 L84,18 L94,30" fill="none" stroke="#ff1e42" stroke-width="1.8" opacity=".7"/>
+
+      <!-- Rosto Baki: mandíbula marcada, sobrancelha furiosa, dentes cerrados -->
+      <path d="M52,20 L88,20 L86,40 L70,48 L54,40 Z" fill="url(#skin-baki)" stroke="#050408" stroke-width="3.2"/>
+      <path d="M54,24 L86,24 L82,31 L58,31 Z" fill="#050408"/>
+      <!-- Olhos ferozes + pupila mínima -->
+      <polygon points="56,27 67,29 58,31" fill="#ff1e42"/>
+      <polygon points="84,27 73,29 82,31" fill="#ff1e42"/>
+      <circle cx="63" cy="29" r="1.3" fill="#fff"/>
+      <circle cx="77" cy="29" r="1.3" fill="#fff"/>
+      <!-- Sorriso insano de combate -->
+      <path d="M60,38 L80,38 L77,44 L63,44 Z" fill="#ffffff" stroke="#050408" stroke-width="2"/>
+      <path d="M65,38 L65,44 M70,38 L70,44 M75,38 L75,44 M61,41 L79,41" stroke="#050408" stroke-width="1.2"/>
+      <!-- Veia saltada na testa -->
+      <path d="M80,21 L82,24 L85,22" fill="none" stroke="#8b0018" stroke-width="1.6"/>
+    </svg>""",
+
+    "Guerreiro": """
+    <svg viewBox="0 0 140 150" class="char-svg">
+      <!-- Capa rasgada sombria -->
+      <path d="M44,46 L8,118 L36,112 L30,138 L72,114 Z" fill="#700014" stroke="#050408" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M44,46 L16,112 L46,106 Z" fill="url(#cross-hatch)" opacity=".6"/>
+
+      <!-- Espada Colossal estilo Guts/Hanayama -->
+      <polygon points="94,86 130,6 136,14 104,92" fill="url(#steel-grad)" stroke="#050408" stroke-width="3.5" stroke-linejoin="round"/>
+      <polygon points="98,86 130,10 120,42 96,82" fill="#ffffff" opacity=".8"/>
+      <rect x="82" y="84" width="28" height="7" transform="rotate(-28 96 87)" fill="#f5c542" stroke="#050408" stroke-width="2.8"/>
+
+      <!-- Pernas blindadas largas -->
+      <path d="M42,96 L32,142 L56,142 L64,104 Z" fill="#3a435c" stroke="#050408" stroke-width="3.5"/>
+      <path d="M74,104 L86,142 L110,142 L96,96 Z" fill="#23293b" stroke="#050408" stroke-width="3.5"/>
+
+      <!-- Ombreiras massivas + músculos aparecendo -->
+      <path d="M12,48 L48,34 L46,66 L16,66 Z" fill="url(#steel-grad)" stroke="#050408" stroke-width="3.5"/>
+      <path d="M92,34 L128,48 L124,66 L94,66 Z" fill="#343d54" stroke="#050408" stroke-width="3.5"/>
+      <path d="M18,66 L42,66 L40,94 L20,92 Z" fill="url(#skin-baki)" stroke="#050408" stroke-width="3.2"/>
+      <path d="M24,72 L36,78 M24,80 L36,86" stroke="#050408" stroke-width="1.6"/>
+
+      <!-- Peitoral de aço trincado + hachura pesada -->
+      <path d="M34,44 L106,44 L96,100 L44,100 Z" fill="#4f5b78" stroke="#050408" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M70,44 L106,44 L96,100 L70,100 Z" fill="url(#cross-hatch)" opacity=".55"/>
+      <path d="M46,56 L94,56 L70,84 Z" fill="#f5c542" stroke="#050408" stroke-width="2.8"/>
+      <!-- Arranhões de batalha na armadura -->
+      <path d="M46,64 L64,74 M82,50 L92,62" stroke="#050408" stroke-width="2.2"/>
+      <path d="M38,48 L66,48" stroke="#ffffff" stroke-width="2.5" opacity=".75"/>
+
+      <!-- Pescoço gigante + Rosto cicatrizado estilo Hanayama sem elmo fechado -->
+      <path d="M52,32 L88,32 L92,48 L48,48 Z" fill="url(#skin-baki-dk)" stroke="#050408" stroke-width="3"/>
+      <path d="M48,14 L92,14 L90,40 L70,49 L50,40 Z" fill="url(#skin-baki)" stroke="#050408" stroke-width="3.4"/>
+      <!-- Coroa de aço / meia viseira na testa -->
+      <path d="M44,18 L52,6 L70,12 L88,6 L96,18 L88,24 L52,24 Z" fill="#3a435c" stroke="#050408" stroke-width="3"/>
+      <!-- Olhar intimidador + cicatriz vertical no olho -->
+      <polygon points="54,27 66,29 56,32" fill="#ffe484" stroke="#050408" stroke-width="1.4"/>
+      <polygon points="86,27 74,29 84,32" fill="#ffe484" stroke="#050408" stroke-width="1.4"/>
+      <line x1="60" y1="22" x2="58" y2="42" stroke="#c90f2e" stroke-width="2.8"/>
+      <path d="M62,40 L78,40" stroke="#050408" stroke-width="2.8"/>
+      <path d="M72,22 L88,22 L88,40 L72,46 Z" fill="url(#ink-hatch)" opacity=".45"/>
     </svg>""",
 
     "Assassino": """
-    <svg viewBox="0 0 120 130" class="char-svg">
-      <!-- Cachecol carmesim longo ao vento -->
-      <path d="M46,42 C24,36 10,48 4,62 C18,60 28,54 44,56 Z" fill="#ff1e42" stroke="#050408" stroke-width="3"/>
-      <path d="M44,48 C22,58 14,74 8,86 C22,78 34,68 46,60 Z" fill="#a80020" stroke="#050408" stroke-width="2.8"/>
-      <!-- Adagas gêmeas -->
-      <polygon points="80,68 116,48 106,68 82,76" fill="#e6f2ff" stroke="#050408" stroke-width="2.8"/>
-      <polygon points="24,78 6,62 28,68 38,80" fill="#b8c9db" stroke="#050408" stroke-width="2.8"/>
-      <!-- Pernas postura ágil -->
-      <path d="M46,84 L32,120 L46,120 L58,92 Z" fill="#1b1829" stroke="#050408" stroke-width="3"/>
-      <path d="M62,84 L82,120 L94,120 L74,86 Z" fill="#100d1a" stroke="#050408" stroke-width="3"/>
-      <!-- Corpo esguio escuro -->
-      <path d="M42,44 L76,44 L78,86 L42,86 Z" fill="#231f36" stroke="#050408" stroke-width="3.2"/>
-      <path d="M58,44 L76,44 L78,86 L60,86 Z" fill="#141121"/>
-      <line x1="44" y1="54" x2="76" y2="74" stroke="#b84dff" stroke-width="3"/>
-      <!-- Capuz + Máscara + Olhos brilhantes -->
-      <path d="M38,24 C38,8 78,8 78,24 L76,46 L40,46 Z" fill="#1f1b30" stroke="#050408" stroke-width="3.2"/>
-      <path d="M44,24 L72,24 L70,34 L46,34 Z" fill="#050408"/>
-      <polygon points="48,28 56,30 49,32" fill="#ff1e42"/>
-      <polygon points="68,28 60,30 67,32" fill="#ff1e42"/>
-      <path d="M42,35 L74,35 L72,46 L44,46 Z" fill="#8b0018" stroke="#050408" stroke-width="2.5"/>
+    <svg viewBox="0 0 140 150" class="char-svg">
+      <!-- Cachecol carmesim rasgando o vento -->
+      <path d="M54,42 C26,32 10,46 2,64 C20,60 32,54 52,58 Z" fill="#ff1e42" stroke="#050408" stroke-width="3.2"/>
+      <path d="M50,48 C24,62 12,82 6,96 C26,86 38,72 54,62 Z" fill="#8b0018" stroke="#050408" stroke-width="3"/>
+
+      <!-- Adagas curvadas com brilho letal -->
+      <polygon points="94,78 136,52 124,78 96,88" fill="url(#steel-grad)" stroke="#050408" stroke-width="3"/>
+      <polygon points="28,88 4,68 32,76 44,90" fill="url(#steel-grad)" stroke="#050408" stroke-width="3"/>
+
+      <!-- Pernas postura baixa de artes marciais -->
+      <path d="M46,94 L28,142 L48,142 L64,104 Z" fill="#1b162b" stroke="#050408" stroke-width="3.5"/>
+      <path d="M72,96 L94,142 L114,142 L88,96 Z" fill="#0f0c1a" stroke="#050408" stroke-width="3.5"/>
+
+      <!-- Braços fibrosos estilo Baki jovem (seco, vascularizado, faixas nos punhos) -->
+      <path d="M26,56 L46,46 L48,78 L30,90 Z" fill="url(#skin-baki)" stroke="#050408" stroke-width="3.2"/>
+      <path d="M94,46 L116,58 L108,88 L90,78 Z" fill="url(#skin-baki-dk)" stroke="#050408" stroke-width="3.2"/>
+      <path d="M30,62 L42,72 M98,60 L110,70" stroke="#050408" stroke-width="1.8"/>
+      <rect x="28" y="76" width="16" height="10" fill="#dcd6e8" stroke="#050408" stroke-width="2.2"/>
+      <rect x="94" y="76" width="16" height="10" fill="#dcd6e8" stroke="#050408" stroke-width="2.2"/>
+
+      <!-- Torso trincado com colete aberto mostrando o abdômen rasgado -->
+      <path d="M44,44 L96,44 L90,98 L50,98 Z" fill="url(#skin-baki)" stroke="#050408" stroke-width="3.5"/>
+      <path d="M44,44 L58,44 L56,96 L48,96 Z" fill="#211b36" stroke="#050408" stroke-width="3"/>
+      <path d="M82,44 L96,44 L92,96 L84,96 Z" fill="#130f21" stroke="#050408" stroke-width="3"/>
+      <!-- Estrias peitorais e 6-pack afiado -->
+      <path d="M56,62 L84,62 M70,48 L70,94 M58,72 L82,72 M59,82 L81,82" stroke="#050408" stroke-width="2.2"/>
+      <path d="M70,44 L84,44 L82,96 L70,96 Z" fill="url(#ink-hatch)" opacity=".45"/>
+
+      <!-- Cabelo espetado escuro + Máscara de batalha -->
+      <path d="M46,24 L38,10 L56,16 L68,4 L80,16 L98,10 L92,26 L90,46 L50,46 Z" fill="#161224" stroke="#050408" stroke-width="3.2"/>
+      <path d="M52,22 L88,22 L86,34 L54,34 Z" fill="url(#skin-baki)" stroke="#050408" stroke-width="2.5"/>
+      <path d="M52,24 L88,24 L84,29 L56,29 Z" fill="#050408"/>
+      <polygon points="56,26 66,28 58,31" fill="#ff1e42"/>
+      <polygon points="84,26 74,28 82,31" fill="#ff1e42"/>
+      <path d="M50,34 L90,34 L86,47 L54,47 Z" fill="#8b0018" stroke="#050408" stroke-width="2.8"/>
+    </svg>""",
+
+    "Mago": """
+    <svg viewBox="0 0 140 150" class="char-svg">
+      <!-- Halo arcano geométrico -->
+      <circle cx="110" cy="34" r="20" fill="none" stroke="#00f0ff" stroke-width="2.4" stroke-dasharray="6 4"/>
+      <polygon points="110,16 126,44 94,44" fill="none" stroke="#b84dff" stroke-width="2"/>
+
+      <!-- Cajado nodoso de poder -->
+      <line x1="110" y1="36" x2="98" y2="142" stroke="#361459" stroke-width="7" stroke-linecap="round"/>
+      <line x1="110" y1="36" x2="98" y2="142" stroke="#050408" stroke-width="2.4"/>
+      <circle cx="110" cy="34" r="10" fill="#00f0ff" stroke="#050408" stroke-width="2.8"/>
+      <circle cx="107" cy="30" r="3.5" fill="#ffffff"/>
+
+      <!-- Manto sombrio aberto revelando físico fibroso de mestre marcial (estilo Kaku Kaioh/Dark Sage) -->
+      <path d="M36,46 L18,142 L98,142 L88,46 Z" fill="#230d45" stroke="#050408" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M64,46 L98,142 L62,142 Z" fill="url(#cross-hatch)" opacity=".6"/>
+      <!-- Peito fibroso e veias energizadas -->
+      <path d="M50,48 L78,48 L74,94 L54,94 Z" fill="url(#skin-baki)" stroke="#050408" stroke-width="3"/>
+      <path d="M54,62 L74,62 M64,50 L64,92 M56,74 L72,74 M56,84 L72,84" stroke="#050408" stroke-width="2"/>
+      <path d="M55,54 L62,60 M73,54 L66,60" stroke="#00f0ff" stroke-width="1.8"/>
+
+      <!-- Detalhes neon no manto -->
+      <path d="M44,50 L32,138 M84,50 L92,138" stroke="#00f0ff" stroke-width="2.5"/>
+
+      <!-- Capuz afiado + Rosto sombreado com hachura e olhos furiosos -->
+      <path d="M24,44 L64,4 L98,46 L64,54 Z" fill="#321163" stroke="#050408" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M64,4 L98,46 L64,54 Z" fill="url(#cross-hatch)" opacity=".65"/>
+      <path d="M46,24 L82,24 L78,46 L50,46 Z" fill="#050408"/>
+      <polygon points="51,32 62,35 53,38" fill="#00f0ff"/>
+      <polygon points="77,32 66,35 75,38" fill="#00f0ff"/>
+      <path d="M56,42 L72,42" stroke="#00f0ff" stroke-width="2" opacity=".7"/>
     </svg>""",
 }
 
 ENEMY_SVGS = {
+    "monster": """
+    <svg viewBox="0 0 140 150" class="char-svg">
+      <!-- Chifres brutais -->
+      <path d="M44,28 C20,22 14,4 28,2 C36,12 46,16 54,20 Z" fill="#d9c6a3" stroke="#050408" stroke-width="3.4"/>
+      <path d="M96,28 C120,22 126,4 112,2 C104,12 94,16 86,20 Z" fill="#a89472" stroke="#050408" stroke-width="3.4"/>
+
+      <!-- Pernas -->
+      <path d="M38,104 L26,144 L54,144 L62,108 Z" fill="#23361c" stroke="#050408" stroke-width="3.5"/>
+      <path d="M78,108 L86,144 L114,144 L102,104 Z" fill="#14210f" stroke="#050408" stroke-width="3.5"/>
+
+      <!-- Trapézios + Braços colossais estilo Pickle/Ogro -->
+      <path d="M12,56 C12,38 36,36 48,46 L100,46 C112,36 130,42 128,64 L124,104 L98,108 L42,108 L16,102 Z" fill="url(#monster-skin)" stroke="#050408" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M70,46 L128,46 L122,106 L70,106 Z" fill="url(#cross-hatch)" opacity=".52"/>
+
+      <!-- Anatomia monstruosa + veias + cicatrizes -->
+      <path d="M40,68 Q56,78 70,68 Q84,78 100,68" fill="none" stroke="#050408" stroke-width="3.2"/>
+      <line x1="70" y1="48" x2="70" y2="104" stroke="#050408" stroke-width="2.8"/>
+      <path d="M52,80 L88,80 M54,92 L86,92" stroke="#050408" stroke-width="2.4"/>
+      <path d="M22,64 L36,74 M24,78 L38,88 M104,64 L118,74" stroke="#050408" stroke-width="2.2"/>
+      <line x1="46" y1="54" x2="92" y2="92" stroke="#ff1e42" stroke-width="3.2"/>
+
+      <!-- Cabeça feroz + presas -->
+      <path d="M44,18 L96,18 L94,52 L46,52 Z" fill="url(#monster-skin)" stroke="#050408" stroke-width="3.5"/>
+      <path d="M48,24 L92,24 L88,32 L52,32 Z" fill="#050408"/>
+      <polygon points="52,27 65,30 54,33" fill="#ff2a2a"/>
+      <polygon points="88,27 75,30 86,33" fill="#ff2a2a"/>
+      <path d="M50,39 L90,39 L86,50 L54,50 Z" fill="#050408"/>
+      <polygon points="54,39 58,49 63,39" fill="#ffffff"/>
+      <polygon points="67,39 70,46 73,39" fill="#ffffff"/>
+      <polygon points="77,39 82,49 86,39" fill="#ffffff"/>
+    </svg>""",
+
     "skeleton": """
-    <svg viewBox="0 0 120 130" class="char-svg">
-      <polygon points="10,40 44,74 36,80 6,46" fill="#c7d0db" stroke="#050408" stroke-width="3"/>
-      <path d="M42,48 L78,48 L72,94 L46,94 Z" fill="#252230" stroke="#050408" stroke-width="3.2"/>
-      <path d="M48,54 L72,54 M48,64 L70,64 M50,74 L68,74" stroke="#e8e2d5" stroke-width="4" stroke-linecap="round"/>
-      <path d="M46,94 L38,122 L50,122 L56,96 Z" fill="#d4ccb8" stroke="#050408" stroke-width="2.8"/>
-      <path d="M64,94 L76,122 L86,122 L72,96 Z" fill="#b8b09c" stroke="#050408" stroke-width="2.8"/>
-      <path d="M40,20 C40,6 80,6 80,20 L76,42 L68,48 L52,48 L44,42 Z" fill="#efe9dc" stroke="#050408" stroke-width="3.2"/>
-      <path d="M60,8 C72,8 80,14 80,20 L76,42 L68,48 L60,48 Z" fill="#c9c0ae"/>
-      <polygon points="46,24 56,28 48,34" fill="#050408"/>
-      <polygon points="74,24 64,28 72,34" fill="#050408"/>
-      <circle cx="51" cy="29" r="3" fill="#00ff88"/>
-      <circle cx="69" cy="29" r="3" fill="#00ff88"/>
+    <svg viewBox="0 0 140 150" class="char-svg">
+      <!-- Lâmina dentada -->
+      <polygon points="8,44 50,86 42,94 4,52" fill="url(#steel-grad)" stroke="#050408" stroke-width="3.4"/>
+      <!-- Tronco esquelético musculoso de armadura quebrada -->
+      <path d="M42,48 L98,48 L90,104 L50,104 Z" fill="#1e1a29" stroke="#050408" stroke-width="3.5"/>
+      <path d="M48,56 L92,56 M50,68 L90,68 M54,80 L86,80" stroke="#efe9dc" stroke-width="5" stroke-linecap="round"/>
+      <path d="M70,48 L98,48 L90,104 L70,104 Z" fill="url(#cross-hatch)" opacity=".6"/>
+      <path d="M48,104 L38,144 L56,144 L64,108 Z" fill="#d8d0be" stroke="#050408" stroke-width="3.2"/>
+      <path d="M76,108 L86,144 L104,144 L92,104 Z" fill="#b3aa96" stroke="#050408" stroke-width="3.2"/>
+      <!-- Crânio hiper-detalhado com rachaduras de nanquim -->
+      <path d="M42,18 C42,4 98,4 98,18 L94,44 L82,54 L58,54 L46,44 Z" fill="#f2ece1" stroke="#050408" stroke-width="3.5"/>
+      <path d="M70,6 C86,6 98,12 98,18 L94,44 L82,54 L70,54 Z" fill="url(#ink-hatch)" opacity=".55"/>
+      <path d="M56,12 L62,22 L58,28" fill="none" stroke="#050408" stroke-width="2"/>
+      <polygon points="50,24 66,29 53,36" fill="#050408"/>
+      <polygon points="90,24 74,29 87,36" fill="#050408"/>
+      <circle cx="58" cy="30" r="3.5" fill="#00ff88"/>
+      <circle cx="82" cy="30" r="3.5" fill="#00ff88"/>
+      <path d="M58,44 L82,44 M62,40 L62,52 M70,40 L70,52 M78,40 L78,52" stroke="#050408" stroke-width="2.2"/>
     </svg>""",
 
     "dragon": """
-    <svg viewBox="0 0 120 130" class="char-svg">
-      <!-- Asas dracônicas -->
-      <path d="M56,52 L6,14 L18,68 L44,72 Z" fill="#7a0918" stroke="#050408" stroke-width="3.2" stroke-linejoin="round"/>
-      <path d="M66,52 L114,14 L104,68 L76,72 Z" fill="#52040f" stroke="#050408" stroke-width="3.2" stroke-linejoin="round"/>
-      <!-- Corpo -->
-      <path d="M42,50 L80,50 L86,108 L36,108 Z" fill="#c9182b" stroke="#050408" stroke-width="3.2"/>
-      <path d="M50,58 L72,58 L74,104 L48,104 Z" fill="#f5a623" stroke="#050408" stroke-width="2.4"/>
-      <!-- Cabeça + chifres + fogo -->
-      <path d="M44,24 L30,4 L52,18 Z" fill="#ffe484" stroke="#050408" stroke-width="2.6"/>
-      <path d="M76,24 L90,4 L68,18 Z" fill="#d49b17" stroke="#050408" stroke-width="2.6"/>
-      <path d="M36,24 L84,24 L76,52 L44,52 Z" fill="#e62236" stroke="#050408" stroke-width="3.2"/>
-      <polygon points="44,32 56,36 46,40" fill="#ffe484"/>
-      <polygon points="76,32 64,36 74,40" fill="#ffe484"/>
-      <path d="M48,46 L72,46 L66,54 L54,54 Z" fill="#ff9100" stroke="#050408" stroke-width="2"/>
+    <svg viewBox="0 0 140 150" class="char-svg">
+      <path d="M62,58 L4,12 L18,80 L48,84 Z" fill="#7a0918" stroke="#050408" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M78,58 L136,12 L122,80 L92,84 Z" fill="#4a030d" stroke="#050408" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M78,58 L136,12 L122,80 L92,84 Z" fill="url(#cross-hatch)" opacity=".5"/>
+      <path d="M44,50 L96,50 L104,132 L36,132 Z" fill="#c9182b" stroke="#050408" stroke-width="3.5"/>
+      <path d="M54,60 L86,60 L88,126 L52,126 Z" fill="#f5a623" stroke="#050408" stroke-width="2.8"/>
+      <path d="M54,74 L86,74 M54,90 L86,90 M54,106 L86,106" stroke="#050408" stroke-width="2.4"/>
+      <path d="M48,26 L30,4 L58,18 Z" fill="#ffe484" stroke="#050408" stroke-width="3"/>
+      <path d="M92,26 L110,4 L82,18 Z" fill="#c99012" stroke="#050408" stroke-width="3"/>
+      <path d="M38,24 L102,24 L92,56 L48,56 Z" fill="#e62236" stroke="#050408" stroke-width="3.5"/>
+      <polygon points="48,32 64,37 52,42" fill="#ffe484" stroke="#050408" stroke-width="1.5"/>
+      <polygon points="92,32 76,37 88,42" fill="#ffe484" stroke="#050408" stroke-width="1.5"/>
+      <path d="M52,46 L88,46 L80,58 L60,58 Z" fill="#ff9100" stroke="#050408" stroke-width="2.5"/>
     </svg>""",
 
     "ghost": """
-    <svg viewBox="0 0 120 130" class="char-svg">
-      <!-- Coroa flutuante -->
-      <polygon points="42,16 48,4 56,14 64,2 72,14 80,6 76,18" fill="#f5c542" stroke="#050408" stroke-width="2.6"/>
-      <!-- Manto espectral sombrio -->
-      <path d="M36,30 C36,14 84,14 84,30 L96,114 L76,100 L60,122 L44,100 L24,114 Z" fill="#2c1254" stroke="#050408" stroke-width="3.2" stroke-linejoin="round"/>
-      <path d="M60,18 C76,18 84,24 84,30 L96,114 L76,100 L60,122 Z" fill="#180833"/>
-      <!-- Fissuras de energia amaldiçoada -->
-      <path d="M46,56 L60,72 L74,56" fill="none" stroke="#b84dff" stroke-width="3.2"/>
-      <path d="M40,84 L60,96 L80,84" fill="none" stroke="#00f0ff" stroke-width="2.4"/>
-      <!-- Máscara/Vazio + Olhos -->
-      <path d="M44,28 L76,28 L72,50 L48,50 Z" fill="#050408"/>
-      <polygon points="48,36 58,39 50,43" fill="#ff1e42"/>
-      <polygon points="72,36 62,39 70,43" fill="#ff1e42"/>
-    </svg>""",
-
-    "monster": """
-    <svg viewBox="0 0 120 130" class="char-svg">
-      <!-- Chifres -->
-      <path d="M40,26 C22,22 18,6 28,4 C34,12 42,16 48,20 Z" fill="#d9c6a3" stroke="#050408" stroke-width="3"/>
-      <path d="M80,26 C98,22 102,6 92,4 C86,12 78,16 72,20 Z" fill="#b39e7a" stroke="#050408" stroke-width="3"/>
-      <!-- Corpo brutal -->
-      <path d="M24,46 L96,46 L86,98 L34,98 Z" fill="#3a5230" stroke="#050408" stroke-width="3.2" stroke-linejoin="round"/>
-      <path d="M60,46 L96,46 L86,98 L60,98 Z" fill="#23361c"/>
-      <path d="M36,96 L28,122 L48,122 L54,100 Z" fill="#23361c" stroke="#050408" stroke-width="3"/>
-      <path d="M66,100 L72,122 L92,122 L84,96 Z" fill="#172412" stroke="#050408" stroke-width="3"/>
-      <!-- Cabeça + presas -->
-      <path d="M36,22 L84,22 L82,52 L38,52 Z" fill="#46633a" stroke="#050408" stroke-width="3.2"/>
-      <polygon points="44,32 56,36 46,39" fill="#ff3b3b"/>
-      <polygon points="76,32 64,36 74,39" fill="#ff3b3b"/>
-      <path d="M44,44 L76,44 L72,52 L48,52 Z" fill="#050408"/>
-      <polygon points="48,44 52,51 56,44" fill="#fff"/>
-      <polygon points="64,44 68,51 72,44" fill="#fff"/>
+    <svg viewBox="0 0 140 150" class="char-svg">
+      <polygon points="46,18 54,4 64,14 70,2 76,14 86,4 94,18" fill="#f5c542" stroke="#050408" stroke-width="3"/>
+      <path d="M38,32 C38,14 102,14 102,32 L118,136 L90,118 L70,144 L50,118 L22,136 Z" fill="#240c47" stroke="#050408" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M70,18 C90,18 102,24 102,32 L118,136 L90,118 L70,144 Z" fill="url(#cross-hatch)" opacity=".65"/>
+      <path d="M50,64 L70,82 L90,64 M42,96 L70,112 L98,96" fill="none" stroke="#b84dff" stroke-width="3.5"/>
+      <path d="M48,28 L92,28 L86,56 L54,56 Z" fill="#050408"/>
+      <polygon points="53,36 66,40 56,44" fill="#ff1e42"/>
+      <polygon points="87,36 74,40 84,44" fill="#ff1e42"/>
+      <path d="M58,48 Q70,55 82,48" fill="none" stroke="#ffffff" stroke-width="2.4"/>
     </svg>""",
 }
 
@@ -1189,7 +1306,7 @@ def _enemy_svg(enemy_name: str) -> str:
 
 
 # ============================================================
-# ARENA ANIME TURBINADA (SVG + IMPACT FRAMES + CUT-IN + DELAYED HP)
+# ARENA ANIME + ENGINE DE SFX DE LUTA DE ANIME (WEB AUDIO API)
 # ============================================================
 ARENA_TEMPLATE = r"""<!DOCTYPE html>
 <html><head><meta charset="UTF-8">
@@ -1199,35 +1316,31 @@ ARENA_TEMPLATE = r"""<!DOCTYPE html>
 body { background: transparent; overflow: hidden; font-family: 'Rajdhani', sans-serif; }
 
 .arena {
-  position: relative; height: 278px; overflow: hidden;
-  background: radial-gradient(circle at 50% 24%, #3d0919 0%, #150717 48%, #07040b 100%);
-  border: 2.5px solid #050408; outline: 2px solid rgba(255, 30, 66, .55);
-  box-shadow: inset 0 0 60px rgba(0,0,0,.9);
+  position: relative; height: 286px; overflow: hidden;
+  background: radial-gradient(circle at 50% 24%, #42081b 0%, #160718 48%, #07040b 100%);
+  border: 2.5px solid #050408; outline: 2px solid rgba(255, 30, 66, .58);
+  box-shadow: inset 0 0 65px rgba(0,0,0,.92);
 }
 
-/* Textura de retícula de mangá */
 .screentone {
   position: absolute; inset: 0; pointer-events: none; z-index: 1;
-  background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(255,255,255,.075) 1px, transparent 1px);
   background-size: 6px 6px;
 }
-
-/* Lua de Sangue + Silhueta do Castelo */
 .blood-moon {
   position: absolute; top: 34px; left: 50%; transform: translateX(-50%);
-  width: 96px; height: 96px; border-radius: 50%; z-index: 1;
+  width: 98px; height: 98px; border-radius: 50%; z-index: 1;
   background: radial-gradient(circle at 38% 36%, #ff6b81, #c90f2e 55%, #5c0010 100%);
-  box-shadow: 0 0 42px rgba(255, 30, 66, .55), 0 0 85px rgba(255, 30, 66, .25);
-  opacity: .85;
+  box-shadow: 0 0 42px rgba(255, 30, 66, .6), 0 0 90px rgba(255, 30, 66, .28);
+  opacity: .88;
 }
 .pillar {
-  position: absolute; bottom: 52px; width: 22px; height: 155px;
+  position: absolute; bottom: 52px; width: 22px; height: 162px;
   background: linear-gradient(90deg, #06030a, #170d20, #06030a);
   opacity: .65; z-index: 1;
 }
-.p-l { left: 6%; } .p-r { right: 6%; }
+.p-l { left: 5%; } .p-r { right: 5%; }
 
-/* Chão da arena */
 .floor-line {
   position: absolute; bottom: 52px; left: 0; right: 0; height: 3px; z-index: 2;
   background: linear-gradient(90deg, transparent, #ff1e42, #f5c542, #ff1e42, transparent);
@@ -1237,40 +1350,37 @@ body { background: transparent; overflow: hidden; font-family: 'Rajdhani', sans-
   background: linear-gradient(180deg, #120818 0%, #050308 100%);
 }
 
-/* Vinheta de HP crítico (<25%) */
 .danger-vignette {
   position: absolute; inset: 0; pointer-events: none; z-index: 14;
-  box-shadow: inset 0 0 55px rgba(255, 20, 50, .7);
-  animation: danger-pulse 1.1s ease-in-out infinite;
+  box-shadow: inset 0 0 58px rgba(255, 20, 50, .75);
+  animation: danger-pulse 1.05s ease-in-out infinite;
 }
-@keyframes danger-pulse { 0%,100% { opacity: .45; } 50% { opacity: .95; } }
+@keyframes danger-pulse { 0%,100% { opacity: .45; } 50% { opacity: .98; } }
 
-/* Speedlines radiais (Mangá) */
 .speedlines {
   position: absolute; inset: -40px; pointer-events: none; z-index: 11; opacity: 0;
-  background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.22) 0deg 2deg, transparent 2deg 11deg);
-  -webkit-mask-image: radial-gradient(circle, transparent 32%, black 72%);
-  mask-image: radial-gradient(circle, transparent 32%, black 72%);
+  background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.26) 0deg 2deg, transparent 2deg 10deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 30%, black 70%);
+  mask-image: radial-gradient(circle, transparent 30%, black 70%);
 }
 .has-impact .speedlines, .vfx-ult .speedlines { animation: speed-burst .55s ease-out forwards; }
 @keyframes speed-burst {
   0% { opacity: 0; transform: scale(1.25) rotate(0deg); }
-  20% { opacity: .85; transform: scale(1) rotate(5deg); }
+  20% { opacity: .9; transform: scale(1) rotate(5deg); }
   100% { opacity: 0; transform: scale(1.1) rotate(12deg); }
 }
 
-/* IMPACT FRAME SAKUGA (P&B Invertido + Screen Shake) */
 .has-impact { animation: impact-shake .48s cubic-bezier(.36,.07,.19,.97) both; }
 @keyframes impact-shake {
-  0%   { transform: translate(0,0); filter: invert(1) contrast(320%) grayscale(1); }
-  16%  { transform: translate(-7px, 4px); filter: invert(1) contrast(320%) grayscale(1); }
-  24%  { transform: translate(8px, -5px); filter: none; }
+  0%   { transform: translate(0,0); filter: invert(1) contrast(340%) grayscale(1); }
+  15%  { transform: translate(-8px, 4px); filter: invert(1) contrast(340%) grayscale(1); }
+  24%  { transform: translate(9px, -5px); filter: none; }
   45%  { transform: translate(-5px, 3px); }
   70%  { transform: translate(3px, -2px); }
   100% { transform: translate(0,0); }
 }
 
-/* HUD SUPERIOR COM BARRA DE DANO ATRASADO */
+/* HUD SUPERIOR + DANO ATRASADO */
 .top-hud {
   position: relative; z-index: 8; padding: 10px 14px 0;
   display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
@@ -1285,14 +1395,8 @@ body { background: transparent; overflow: hidden; font-family: 'Rajdhani', sans-
   border: 2px solid #050408; outline: 1px solid rgba(255,255,255,.22);
   transform: skewX(-16deg); overflow: hidden;
 }
-.hp-delay {
-  position: absolute; inset: 0 auto 0 0; background: #fff4b8;
-  transition: width 1.05s cubic-bezier(.22, 1, .36, 1) .18s;
-}
-.hp-real {
-  position: absolute; inset: 0 auto 0 0;
-  transition: width .22s ease-out;
-}
+.hp-delay { position: absolute; inset: 0 auto 0 0; background: #fff4b8; transition: width 1.05s cubic-bezier(.22, 1, .36, 1) .18s; }
+.hp-real  { position: absolute; inset: 0 auto 0 0; transition: width .22s ease-out; }
 .hero-real  { background: linear-gradient(90deg, #b80022, #ff1e42 70%, #ff758c); }
 .enemy-real { background: linear-gradient(90deg, #7000b8, #ff1e42 75%, #ff8a65); }
 
@@ -1301,73 +1405,70 @@ body { background: transparent; overflow: hidden; font-family: 'Rajdhani', sans-
   color: rgba(255, 228, 132, .55); padding-top: 8px; text-shadow: 2px 2px 0 #000;
 }
 
-/* PERSONAGENS SVG + AURA */
+/* LUTADORES BAKI SVG */
 .char-wrap {
-  position: absolute; bottom: 48px; width: 118px; height: 128px; z-index: 6;
+  position: absolute; bottom: 48px; width: 136px; height: 148px; z-index: 6;
   display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
 }
-.hero-wrap  { left: 11%; }
-.enemy-wrap { right: 11%; }
-.char-svg { width: 110px; height: 120px; overflow: visible; filter: drop-shadow(0 6px 8px rgba(0,0,0,.9)); }
+.hero-wrap  { left: 9%; }
+.enemy-wrap { right: 9%; }
+.char-svg { width: 128px; height: 138px; overflow: visible; filter: drop-shadow(0 6px 8px rgba(0,0,0,.95)); }
 .enemy-wrap .char-svg { transform: scaleX(-1); }
 
-/* Respiração idle anime */
-.hero-wrap  .char-inner { animation: idle-breathe 2.2s ease-in-out infinite; transform-origin: bottom center; }
-.enemy-wrap .char-inner { animation: idle-breathe 2.5s ease-in-out infinite .4s; transform-origin: bottom center; }
-@keyframes idle-breathe { 0%,100% { transform: scaleY(1) translateY(0); } 50% { transform: scaleY(1.03) translateY(-2px); } }
+.hero-wrap  .char-inner { animation: idle-breathe 2s ease-in-out infinite; transform-origin: bottom center; }
+.enemy-wrap .char-inner { animation: idle-breathe 2.3s ease-in-out infinite .4s; transform-origin: bottom center; }
+@keyframes idle-breathe { 0%,100% { transform: scaleY(1) translateY(0); } 50% { transform: scaleY(1.035) translateY(-2px); } }
 
-/* Aura SVG animada (Fúria / Overdrive 100% / Boss Fase 2) */
+/* Aura estilo Hanma + Katakana Menacing */
 .aura-ring {
-  position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);
-  width: 118px; height: 118px; border-radius: 50%; pointer-events: none; z-index: -1;
-  filter: url(#anime-aura); opacity: .78;
-  animation: aura-flicker .9s ease-in-out infinite alternate;
+  position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%);
+  width: 132px; height: 132px; border-radius: 50%; pointer-events: none; z-index: -1;
+  filter: url(#anime-aura); opacity: .85;
+  animation: aura-flicker .8s ease-in-out infinite alternate;
 }
 .aura-hero { background: radial-gradient(circle, __HERO_AURA__ 0%, transparent 68%); }
 .aura-boss { background: radial-gradient(circle, #ff1e42 0%, #8b00ff 42%, transparent 70%); }
-@keyframes aura-flicker { 0% { transform: translateX(-50%) scale(.95); } 100% { transform: translateX(-50%) scale(1.12) translateY(-6px); } }
+@keyframes aura-flicker { 0% { transform: translateX(-50%) scale(.95); } 100% { transform: translateX(-50%) scale(1.14) translateY(-8px); } }
+
+.menacing {
+  position: absolute; top: 8px; left: -12px; pointer-events: none; z-index: 9;
+  font-family: 'Noto Sans JP', sans-serif; font-weight: 900; font-size: 16px;
+  color: #b84dff; -webkit-text-stroke: 1px #050408; text-shadow: 2px 2px 0 #050408;
+  animation: gogo 1.4s ease-in-out infinite;
+}
+@keyframes gogo { 0%,100% { transform: translate(0,0) rotate(-10deg); opacity: .75; } 50% { transform: translate(-4px,-7px) rotate(-6deg); opacity: 1; } }
 
 .char-tag {
-  margin-top: 2px; font-size: 10px; font-weight: 700; letter-spacing: .12em;
+  margin-top: 1px; font-size: 10px; font-weight: 700; letter-spacing: .12em;
   text-transform: uppercase; padding: 1px 10px; background: #050408;
   border: 1px solid currentColor; transform: skewX(-12deg);
 }
 
-/* ANIMAÇÕES DE AÇÃO */
-.anim-hero-attack .hero-wrap  { animation: hero-dash .48s cubic-bezier(.2,.9,.3,1) forwards; }
+/* ANIMAÇÕES DE COMBATE */
+.anim-hero-attack .hero-wrap  { animation: hero-dash .46s cubic-bezier(.2,.9,.3,1) forwards; }
 @keyframes hero-dash {
   0% { transform: translateX(0); }
-  35% { transform: translateX(115px) scale(1.08) skewX(-8deg); }
-  65% { transform: translateX(92px) scale(1.03); }
+  35% { transform: translateX(120px) scale(1.1) skewX(-9deg); }
+  65% { transform: translateX(96px) scale(1.04); }
   100% { transform: translateX(0); }
 }
 .anim-hero-magic .hero-wrap   { animation: hero-cast .55s ease forwards; }
 @keyframes hero-cast {
   0%,100% { transform: translateY(0); filter: none; }
-  45% { transform: translateY(-14px) scale(1.08); filter: drop-shadow(0 0 18px #00f0ff); }
+  45% { transform: translateY(-14px) scale(1.08); filter: drop-shadow(0 0 20px #00f0ff); }
 }
-.anim-hero-fury .hero-wrap    { animation: hero-fury .52s ease forwards; }
+.anim-hero-fury .hero-wrap    { animation: hero-fury .5s ease forwards; }
 @keyframes hero-fury {
   0% { transform: translateX(0) scale(1); }
-  35% { transform: translateX(125px) scale(1.16); filter: drop-shadow(0 0 20px #ff1e42); }
+  35% { transform: translateX(132px) scale(1.18); filter: drop-shadow(0 0 22px #ff1e42); }
   100% { transform: translateX(0) scale(1); }
 }
 .anim-hero-block .hero-wrap   { animation: hero-block .45s ease forwards; }
-@keyframes hero-block {
-  0%,100% { transform: translateX(0); }
-  35% { transform: translateX(16px) scale(1.05); filter: drop-shadow(0 0 18px #f5c542); }
-}
-.anim-hero-dodge .hero-wrap   { animation: hero-dodge .48s ease forwards; }
-@keyframes hero-dodge {
-  0%,100% { transform: translate(0,0); opacity: 1; }
-  35% { transform: translate(-34px,-16px) skewX(14deg); opacity: .55; }
-}
+@keyframes hero-block { 0%,100% { transform: translateX(0); } 35% { transform: translateX(16px) scale(1.06); filter: drop-shadow(0 0 18px #f5c542); } }
+.anim-hero-dodge .hero-wrap   { animation: hero-dodge .46s ease forwards; }
+@keyframes hero-dodge { 0%,100% { transform: translate(0,0); opacity: 1; } 35% { transform: translate(-38px,-16px) skewX(16deg); opacity: .5; } }
 .anim-hero-hit .hero-wrap     { animation: char-hurt .42s ease forwards; }
-@keyframes char-hurt {
-  0%,100% { transform: translateX(0); }
-  20% { transform: translateX(-14px); filter: brightness(2.8) saturate(2); }
-  55% { transform: translateX(8px); }
-}
+@keyframes char-hurt { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-16px); filter: brightness(2.8) saturate(2); } 55% { transform: translateX(8px); } }
 .anim-hero-death .hero-wrap   { animation: hero-die .95s ease forwards; }
 @keyframes hero-die { 0% { opacity: 1; } 100% { transform: translateY(24px) rotate(-85deg) scale(.5); opacity: 0; } }
 .anim-enemy-stun .enemy-wrap  { animation: en-stun .55s ease forwards; }
@@ -1375,28 +1476,42 @@ body { background: transparent; overflow: hidden; font-family: 'Rajdhani', sans-
 .anim-enemy-death .enemy-wrap { animation: en-die .8s ease forwards; }
 @keyframes en-die { 0% { opacity: 1; } 25% { filter: brightness(4); transform: scale(1.15); } 100% { opacity: 0; transform: scale(.2) translateY(30px); } }
 
-/* VFX SVG (ARCO DE CORTE / SELO MÁGICO / PARRY) */
-.vfx-layer { position: absolute; right: 9%; bottom: 60px; width: 150px; height: 150px; pointer-events: none; z-index: 15; }
-.vfx-slash-arc { stroke-dasharray: 260; stroke-dashoffset: 260; animation: slash-draw .42s ease-out forwards; }
+/* VFX + ONOMATOPEIA MANGÁ */
+.vfx-layer { position: absolute; right: 8%; bottom: 60px; width: 155px; height: 155px; pointer-events: none; z-index: 15; }
+.vfx-slash-arc { stroke-dasharray: 260; stroke-dashoffset: 260; animation: slash-draw .4s ease-out forwards; }
 @keyframes slash-draw { 0% { stroke-dashoffset: 260; opacity: 1; } 60% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: -120; opacity: 0; } }
 .vfx-magic-ring { transform-origin: 75px 75px; animation: magic-pop .55s ease-out forwards; }
-@keyframes magic-pop { 0% { transform: scale(.2) rotate(0deg); opacity: 1; } 65% { transform: scale(1.15) rotate(90deg); opacity: .95; } 100% { transform: scale(1.5) rotate(140deg); opacity: 0; } }
+@keyframes magic-pop { 0% { transform: scale(.2) rotate(0deg); opacity: 1; } 65% { transform: scale(1.18) rotate(90deg); opacity: .95; } 100% { transform: scale(1.5) rotate(140deg); opacity: 0; } }
 
-/* NÚMEROS DE DANO + ONOMATOPEIAS MANGÁ */
+.jp-sfx {
+  position: absolute; top: 88px; right: 27%; z-index: 19; pointer-events: none;
+  font-family: 'Noto Sans JP', sans-serif; font-weight: 900; font-size: 24px;
+  color: #ffffff; -webkit-text-stroke: 1.6px #050408;
+  text-shadow: 4px 4px 0 #ff1e42, 0 0 14px rgba(255,30,66,.85);
+  transform: rotate(-12deg) skewX(-10deg);
+  animation: jp-pop .85s cubic-bezier(.16,1,.3,1) forwards;
+}
+@keyframes jp-pop {
+  0% { opacity: 0; transform: scale(2.1) rotate(-18deg); }
+  22% { opacity: 1; transform: scale(1) rotate(-12deg); }
+  80% { opacity: 1; transform: scale(1.06) rotate(-10deg); }
+  100% { opacity: 0; transform: translateY(-20px) scale(.85) rotate(-8deg); }
+}
+
 .dmg-num {
   position: absolute; font-family: 'Cinzel Decorative', serif; font-weight: 900;
-  font-size: 26px; pointer-events: none; z-index: 18;
+  font-size: 27px; pointer-events: none; z-index: 18;
   -webkit-text-stroke: 1.5px #050408; text-shadow: 3px 3px 0 #050408, 0 0 14px currentColor;
   animation: dmg-pop .95s cubic-bezier(.18,.89,.32,1.28) forwards;
 }
 @keyframes dmg-pop {
-  0%   { opacity: 1; transform: translateY(10px) scale(1.55) rotate(-6deg); }
+  0%   { opacity: 1; transform: translateY(10px) scale(1.6) rotate(-6deg); }
   35%  { opacity: 1; transform: translateY(-22px) scale(1.05) rotate(2deg); }
   100% { opacity: 0; transform: translateY(-56px) scale(.8); }
 }
 .callout-pop {
-  position: absolute; top: 54px; left: 50%; transform: translateX(-50%) skewX(-12deg);
-  font-family: 'Cinzel Decorative', serif; font-weight: 900; font-size: 20px;
+  position: absolute; top: 52px; left: 50%; transform: translateX(-50%) skewX(-12deg);
+  font-family: 'Cinzel Decorative', serif; font-weight: 900; font-size: 21px;
   color: #ffe484; -webkit-text-stroke: 1.2px #050408;
   text-shadow: 3px 3px 0 #ff1e42, 0 0 18px rgba(255, 228, 132, .9);
   pointer-events: none; z-index: 20; animation: callout-anim 1.05s ease forwards;
@@ -1408,7 +1523,6 @@ body { background: transparent; overflow: hidden; font-family: 'Rajdhani', sans-
   100% { opacity: 0; transform: translateX(-50%) translateY(-16px) skewX(-12deg); }
 }
 
-/* CUT-IN DIAGONAL ANIME (ULTIMATE / PARRY / FASE 2) */
 .cutin-bar {
   position: absolute; left: -12%; right: -12%; top: 36%; z-index: 25;
   transform: rotate(-4deg); padding: 10px 0; text-align: center; pointer-events: none;
@@ -1417,14 +1531,8 @@ body { background: transparent; overflow: hidden; font-family: 'Rajdhani', sans-
   box-shadow: 0 0 30px __CUTIN_COLOR__;
   animation: cutin-slide 1.55s cubic-bezier(.16, 1, .3, 1) forwards;
 }
-.cutin-jp {
-  font-family: 'Noto Sans JP', sans-serif; font-size: 11px; letter-spacing: .35em;
-  color: #fff; opacity: .92; text-shadow: 1px 1px 0 #000;
-}
-.cutin-title {
-  font-family: 'Cinzel Decorative', serif; font-weight: 900; font-size: 18px;
-  letter-spacing: .14em; color: #fff; text-shadow: 2px 2px 0 #000;
-}
+.cutin-jp { font-family: 'Noto Sans JP', sans-serif; font-size: 11px; letter-spacing: .35em; color: #fff; text-shadow: 1px 1px 0 #000; }
+.cutin-title { font-family: 'Cinzel Decorative', serif; font-weight: 900; font-size: 18px; letter-spacing: .14em; color: #fff; text-shadow: 2px 2px 0 #000; }
 @keyframes cutin-slide {
   0%   { opacity: 0; transform: rotate(-4deg) translateX(-110%) scaleY(.3); }
   16%  { opacity: 1; transform: rotate(-4deg) translateX(0) scaleY(1); }
@@ -1432,24 +1540,48 @@ body { background: transparent; overflow: hidden; font-family: 'Rajdhani', sans-
   100% { opacity: 0; transform: rotate(-4deg) translateX(110%) scaleY(.3); }
 }
 
-/* Botão discreto de SFX procedural */
 .sfx-btn {
   position: absolute; bottom: 8px; right: 10px; z-index: 30;
-  background: rgba(5,4,8,.82); color: #ffe484; border: 1px solid rgba(245,197,66,.5);
+  background: rgba(5,4,8,.86); color: #ffe484; border: 1.5px solid rgba(245,197,66,.6);
   font-family: 'Rajdhani', sans-serif; font-size: 11px; font-weight: 700;
-  padding: 2px 8px; cursor: pointer; transform: skewX(-10deg);
+  padding: 2px 9px; cursor: pointer; transform: skewX(-10deg);
 }
 </style>
 </head>
 <body>
-<!-- Definição global de filtro SVG de aura ondulante -->
-<svg width="0" height="0" style="position:absolute">
+<!-- Definições compartilhadas de texturas Baki (hachuras, brilho muscular, aço e aura) -->
+<svg style="position:absolute;width:0;height:0;overflow:hidden">
   <defs>
+    <pattern id="ink-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#050408" stroke-width="1.6"/>
+    </pattern>
+    <pattern id="cross-hatch" width="6" height="6" patternUnits="userSpaceOnUse">
+      <path d="M0,0 L6,6 M6,0 L0,6" stroke="#050408" stroke-width="1.35"/>
+    </pattern>
+    <linearGradient id="skin-baki" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f2c49b"/>
+      <stop offset="52%" stop-color="#d48c60"/>
+      <stop offset="100%" stop-color="#8a472b"/>
+    </linearGradient>
+    <linearGradient id="skin-baki-dk" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#cf865b"/>
+      <stop offset="100%" stop-color="#6b321d"/>
+    </linearGradient>
+    <linearGradient id="monster-skin" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5d824b"/>
+      <stop offset="55%" stop-color="#3a572d"/>
+      <stop offset="100%" stop-color="#192912"/>
+    </linearGradient>
+    <linearGradient id="steel-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#b4c2d4"/>
+      <stop offset="100%" stop-color="#4e5a6e"/>
+    </linearGradient>
     <filter id="anime-aura">
-      <feTurbulence type="fractalNoise" baseFrequency="0.04 0.12" numOctaves="2" result="noise">
-        <animate attributeName="baseFrequency" dur="1.4s" values="0.04 0.12;0.06 0.18;0.04 0.12" repeatCount="indefinite"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.04 0.14" numOctaves="2" result="noise">
+        <animate attributeName="baseFrequency" dur="1.1s" values="0.04 0.14;0.07 0.22;0.04 0.14" repeatCount="indefinite"/>
       </feTurbulence>
-      <feDisplacementMap in="SourceGraphic" in2="noise" scale="14"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="16"/>
     </filter>
   </defs>
 </svg>
@@ -1485,6 +1617,7 @@ body { background: transparent; overflow: hidden; font-family: 'Rajdhani', sans-
 
   __ENEMY_SPRITE_HTML__
   __VFX_HTML__
+  __JP_SFX_HTML__
   __DMG_HTML__
   __CALLOUT_HTML__
   __CUTIN_HTML__
@@ -1495,7 +1628,7 @@ body { background: transparent; overflow: hidden; font-family: 'Rajdhani', sans-
 </div>
 
 <script>
-// Anima barra de dano atrasado (delayed bar)
+// Barra de dano atrasado
 setTimeout(() => {
   const hd = document.getElementById('hDelay');
   if (hd) hd.style.width = '__HERO_CUR_PCT__%';
@@ -1503,61 +1636,168 @@ setTimeout(() => {
   if (ed) ed.style.width = '__ENEMY_CUR_PCT__%';
 }, 70);
 
-// Sintetizador Web Audio API opcional (sem arquivos externos)
+// ============================================================
+// ANIME COMBAT SFX ENGINE (MULTICAMADA WEB AUDIO API)
+// ============================================================
 const sfxBtn = document.getElementById('sfxToggle');
 let sfxOn = localStorage.getItem('dc_sfx') === '1';
-function syncBtn() { sfxBtn.textContent = sfxOn ? '🔊 SFX ON' : '🔇 SFX OFF'; }
+function syncBtn() { sfxBtn.textContent = sfxOn ? '🔊 ANIME SFX ON' : '🔇 SFX OFF'; }
 syncBtn();
 
-function playTone(type) {
-  if (!sfxOn || !type) return;
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain); gain.connect(ctx.destination);
-    if (type === 'ult' || type === 'parry') {
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(type === 'parry' ? 880 : 220, now);
-      osc.frequency.exponentialRampToValueAtTime(type === 'parry' ? 1760 : 55, now + 0.32);
-      gain.gain.setValueAtTime(0.14, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-      osc.start(now); osc.stop(now + 0.36);
-    } else if (type === 'magic') {
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(520, now);
-      osc.frequency.exponentialRampToValueAtTime(140, now + 0.24);
-      gain.gain.setValueAtTime(0.12, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-      osc.start(now); osc.stop(now + 0.26);
-    } else if (type === 'slash') {
-      osc.type = 'square';
-      osc.frequency.setValueAtTime(340, now);
-      osc.frequency.exponentialRampToValueAtTime(75, now + 0.14);
-      gain.gain.setValueAtTime(0.09, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-      osc.start(now); osc.stop(now + 0.16);
+let _ctx = null;
+let _noiseBuf = null;
+let _distCurve = null;
+
+function getAudio() {
+  if (!_ctx) _ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (_ctx.state === 'suspended') _ctx.resume();
+  if (!_noiseBuf) {
+    const sr = _ctx.sampleRate;
+    _noiseBuf = _ctx.createBuffer(1, sr * 1.2, sr);
+    const data = _noiseBuf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  }
+  if (!_distCurve) {
+    _distCurve = new Float32Array(256);
+    for (let i = 0; i < 256; i++) {
+      const x = (i * 2) / 256 - 1;
+      _distCurve[i] = ((3 + 22) * x * 20 * (Math.PI / 180)) / (Math.PI + 22 * Math.abs(x));
     }
-  } catch (e) {}
+  }
+  return _ctx;
+}
+
+function noiseBurst(ctx, t, dur, fType, fStart, fEnd, q, vol, distort=false) {
+  const src = ctx.createBufferSource();
+  src.buffer = _noiseBuf;
+  const flt = ctx.createBiquadFilter();
+  flt.type = fType;
+  flt.Q.setValueAtTime(q, t);
+  flt.frequency.setValueAtTime(fStart, t);
+  flt.frequency.exponentialRampToValueAtTime(Math.max(20, fEnd), t + dur);
+
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+  src.connect(flt);
+  if (distort) {
+    const ws = ctx.createWaveShaper();
+    ws.curve = _distCurve;
+    flt.connect(ws); ws.connect(g);
+  } else {
+    flt.connect(g);
+  }
+  g.connect(ctx.destination);
+  src.start(t); src.stop(t + dur + 0.02);
+}
+
+function toneDrop(ctx, t, dur, type, fStart, fEnd, vol, distort=false) {
+  const osc = ctx.createOscillator();
+  osc.type = type;
+  osc.frequency.setValueAtTime(fStart, t);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(18, fEnd), t + dur);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  if (distort) {
+    const ws = ctx.createWaveShaper();
+    ws.curve = _distCurve;
+    osc.connect(ws); ws.connect(g);
+  } else {
+    osc.connect(g);
+  }
+  g.connect(ctx.destination);
+  osc.start(t); osc.stop(t + dur + 0.02);
+}
+
+function playAnimeSfx(kind, delayMs = 0) {
+  if (!sfxOn || !kind) return;
+  setTimeout(() => {
+    try {
+      const ctx = getAudio();
+      const t = ctx.currentTime + 0.01;
+
+      if (kind === 'slash') {
+        // Corte rápido de katana + impacto seco
+        noiseBurst(ctx, t, 0.16, 'bandpass', 3400, 380, 2.2, 0.24);
+        toneDrop(ctx, t, 0.09, 'sawtooth', 1950, 720, 0.05);
+        toneDrop(ctx, t + 0.04, 0.14, 'sine', 160, 42, 0.26, true);
+      }
+      else if (kind === 'crit') {
+        // BAKI bone-crunch heavy blow + shockwave subgrave
+        noiseBurst(ctx, t, 0.075, 'bandpass', 1850, 520, 1.4, 0.36, true);
+        noiseBurst(ctx, t + 0.02, 0.28, 'lowpass', 900, 110, 1.0, 0.24);
+        toneDrop(ctx, t, 0.36, 'sine', 145, 25, 0.42, true);
+        toneDrop(ctx, t, 0.11, 'triangle', 680, 110, 0.16);
+      }
+      else if (kind === 'parry') {
+        // Clássico "KIIIN!!" metálico de anime
+        [1520, 2410, 3890, 5340].forEach((freq, i) => {
+          toneDrop(ctx, t, 0.46 - i * 0.04, i % 2 ? 'triangle' : 'sine', freq, freq * 0.96, 0.09 / (i + 1));
+        });
+        noiseBurst(ctx, t, 0.045, 'highpass', 4200, 7000, 1.0, 0.25);
+        toneDrop(ctx, t, 0.14, 'sine', 210, 55, 0.25, true);
+      }
+      else if (kind === 'magic') {
+        // Rajada arcana ressonante + detonação
+        toneDrop(ctx, t, 0.28, 'sawtooth', 540, 120, 0.11);
+        toneDrop(ctx, t, 0.28, 'sawtooth', 553, 116, 0.10);
+        toneDrop(ctx, t, 0.16, 'sine', 1100, 2600, 0.07);
+        noiseBurst(ctx, t + 0.06, 0.26, 'bandpass', 1600, 240, 4.0, 0.22);
+        toneDrop(ctx, t + 0.07, 0.25, 'sine', 130, 36, 0.26, true);
+      }
+      else if (kind === 'ult') {
+        // Riser de despertar + Anime Bass Drop massivo ("DOOOON!!")
+        noiseBurst(ctx, t, 0.13, 'highpass', 400, 4200, 1.6, 0.22);
+        toneDrop(ctx, t + 0.10, 0.68, 'sine', 115, 22, 0.48, true);
+        toneDrop(ctx, t + 0.10, 0.55, 'sawtooth', 165, 32, 0.14, true);
+        noiseBurst(ctx, t + 0.11, 0.42, 'lowpass', 1400, 120, 1.2, 0.28, true);
+        toneDrop(ctx, t + 0.11, 0.40, 'triangle', 1920, 1780, 0.07);
+      }
+      else if (kind === 'dodge') {
+        // Flash-step / Shunpo
+        noiseBurst(ctx, t, 0.18, 'bandpass', 500, 3600, 2.8, 0.22);
+        toneDrop(ctx, t, 0.12, 'sine', 620, 1650, 0.05);
+      }
+      else if (kind === 'block') {
+        // Impacto pesado no escudo
+        toneDrop(ctx, t, 0.18, 'triangle', 380, 120, 0.22, true);
+        toneDrop(ctx, t, 0.22, 'sine', 960, 820, 0.07);
+        noiseBurst(ctx, t, 0.08, 'bandpass', 1200, 450, 2.0, 0.18);
+      }
+      else if (kind === 'hit') {
+        // Soco pesado recebido no estômago
+        toneDrop(ctx, t, 0.22, 'sine', 115, 32, 0.36, true);
+        noiseBurst(ctx, t, 0.12, 'lowpass', 650, 120, 1.0, 0.26, true);
+      }
+      else if (kind === 'finish') {
+        // KO Dramático de final de luta
+        noiseBurst(ctx, t, 0.10, 'bandpass', 2000, 400, 1.2, 0.35, true);
+        toneDrop(ctx, t, 0.72, 'sine', 105, 19, 0.46, true);
+        noiseBurst(ctx, t + 0.05, 0.50, 'lowpass', 850, 90, 1.0, 0.22);
+      }
+    } catch (e) {}
+  }, delayMs);
 }
 
 function toggleSfx() {
   sfxOn = !sfxOn;
   localStorage.setItem('dc_sfx', sfxOn ? '1' : '0');
   syncBtn();
-  if (sfxOn) playTone('parry');
+  if (sfxOn) playAnimeSfx('parry', 0);
 }
 
-playTone('__VFX_TYPE__');
+playAnimeSfx('__SFX_1__', 0);
+playAnimeSfx('__SFX_2__', 260);
 </script>
 </body></html>"""
 
 def _build_vfx_svg(vfx_type: str, accent: str) -> str:
     if vfx_type == "slash":
         return f"""<svg viewBox="0 0 150 150" class="vfx-layer">
-          <path d="M18,125 Q70,22 136,18" fill="none" stroke="{accent}" stroke-width="11" stroke-linecap="round" class="vfx-slash-arc"/>
-          <path d="M24,122 Q72,28 134,20" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" class="vfx-slash-arc"/>
+          <path d="M14,130 Q72,18 140,14" fill="none" stroke="{accent}" stroke-width="13" stroke-linecap="round" class="vfx-slash-arc"/>
+          <path d="M22,126 Q74,26 138,18" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" class="vfx-slash-arc"/>
         </svg>"""
     if vfx_type == "magic":
         return """<svg viewBox="0 0 150 150" class="vfx-layer">
@@ -1570,14 +1810,14 @@ def _build_vfx_svg(vfx_type: str, accent: str) -> str:
     if vfx_type == "parry":
         return """<svg viewBox="0 0 150 150" class="vfx-layer" style="right:auto;left:18%">
           <g class="vfx-magic-ring">
-            <polygon points="75,8 88,58 142,75 88,92 75,142 62,92 8,75 62,58" fill="#ffe484" stroke="#ffffff" stroke-width="3"/>
+            <polygon points="75,6 88,58 144,75 88,92 75,144 62,92 6,75 62,58" fill="#ffe484" stroke="#ffffff" stroke-width="3"/>
           </g>
         </svg>"""
     if vfx_type == "ult":
         return f"""<svg viewBox="0 0 150 150" class="vfx-layer">
           <g class="vfx-magic-ring">
-            <circle cx="75" cy="75" r="56" fill="none" stroke="{accent}" stroke-width="7"/>
-            <path d="M12,132 L138,14 M18,18 L132,132" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="75" cy="75" r="56" fill="none" stroke="{accent}" stroke-width="8"/>
+            <path d="M10,136 L140,12 M16,16 L134,134" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
           </g>
         </svg>"""
     return ""
@@ -1617,7 +1857,10 @@ def render_arena(enemy):
           </div>
         </div>"""
 
-        boss_aura = '<div class="aura-ring aura-boss"></div>' if (display_enemy.get("phase2") or display_enemy.get("is_boss")) else ""
+        boss_aura = ""
+        if display_enemy.get("phase2") or display_enemy.get("is_boss"):
+            boss_aura = '<div class="aura-ring aura-boss"></div><div class="menacing" style="left:auto;right:-8px;color:#ff1e42">ゴゴゴ</div>'
+
         enemy_sprite_html = f"""
         <div class="char-wrap enemy-wrap">
           {boss_aura}
@@ -1625,9 +1868,8 @@ def render_arena(enemy):
           <div class="char-tag" style="color:#ff4757">{ename}</div>
         </div>"""
 
-    # Auras e estados da arena
     hero_aura_on = (ss.overdrive >= 100) or (ss.hero_class == "Berserker" and hero_cur_pct < 25)
-    hero_aura_html = '<div class="aura-ring aura-hero"></div>' if hero_aura_on else ""
+    hero_aura_html = '<div class="aura-ring aura-hero"></div><div class="menacing">ゴゴゴ</div>' if hero_aura_on else ""
     danger_html = '<div class="danger-vignette"></div>' if (0 < hero_cur_pct < 25) else ""
 
     arena_classes = [ss.get('arena_anim', '')]
@@ -1638,13 +1880,15 @@ def render_arena(enemy):
         arena_classes.append("vfx-ult")
 
     vfx_html = _build_vfx_svg(vfx_type, c["color"])
+    jp_sfx = ss.get('arena_jp_sfx', '')
+    jp_sfx_html = f'<div class="jp-sfx">{jp_sfx}</div>' if jp_sfx else ""
 
     dmg_html = ""
     if ss.get('arena_dmg_enemy') is not None:
         dcol = "#00f0ff" if "magic" in ss.get('arena_dmg_kind', '') else "#ffe484"
-        dmg_html += f'<div class="dmg-num" style="right:18%;bottom:132px;color:{dcol}">-{ss.arena_dmg_enemy}</div>'
+        dmg_html += f'<div class="dmg-num" style="right:17%;bottom:136px;color:{dcol}">-{ss.arena_dmg_enemy}</div>'
     if ss.get('arena_dmg_hero') is not None:
-        dmg_html += f'<div class="dmg-num" style="left:18%;bottom:132px;color:#ff1e42">-{ss.arena_dmg_hero}</div>'
+        dmg_html += f'<div class="dmg-num" style="left:17%;bottom:136px;color:#ff1e42">-{ss.arena_dmg_hero}</div>'
 
     callout = ss.get('arena_callout', '')
     callout_html = f'<div class="callout-pop">{callout}</div>' if callout else ""
@@ -1671,22 +1915,26 @@ def render_arena(enemy):
         .replace("__ENEMY_HUD_HTML__", enemy_hud_html)
         .replace("__ENEMY_SPRITE_HTML__", enemy_sprite_html)
         .replace("__VFX_HTML__", vfx_html)
+        .replace("__JP_SFX_HTML__", jp_sfx_html)
         .replace("__DMG_HTML__", dmg_html)
         .replace("__CALLOUT_HTML__", callout_html)
         .replace("__CUTIN_HTML__", cutin_html)
         .replace("__CUTIN_COLOR__", cutin_color)
-        .replace("__VFX_TYPE__", vfx_type)
+        .replace("__SFX_1__", ss.get('arena_sfx', ''))
+        .replace("__SFX_2__", ss.get('arena_sfx2', ''))
     )
 
-    components.html(html, height=288, scrolling=False)
+    components.html(html, height=296, scrolling=False)
 
-    # Limpa triggers de 1 turno
     ss.arena_anim = ANIM_NONE
     ss.arena_dmg_hero = None
     ss.arena_dmg_enemy = None
     ss.arena_dmg_kind = ""
     ss.arena_impact = False
     ss.arena_vfx = ""
+    ss.arena_sfx = ""
+    ss.arena_sfx2 = ""
+    ss.arena_jp_sfx = ""
     ss.arena_callout = ""
     ss.arena_cutin = None
     ss.arena_prev_hero_hp = None
@@ -1700,10 +1948,10 @@ def render_arena(enemy):
 # ============================================================
 def render_menu():
     st.markdown("<div class='castle-title'>Dark Castle</div>", unsafe_allow_html=True)
-    st.markdown("<div class='castle-jp'>黒城覚醒 · ASCENSÃO v3.0</div>", unsafe_allow_html=True)
+    st.markdown("<div class='castle-jp'>黒城覚醒 · ASCENSÃO v3.5</div>", unsafe_allow_html=True)
     st.markdown("""
 <div class="lore-card">
-  <span class="lore-title">📜 A PROFECIA DA LUA DE SANGUE</span>
+  <span class="lore-title">📜 A ARENA DA LUA DE SANGUE</span>
   Cinco andares. Cinco chefes despertos. Leia a intenção dos monstros, encaixe
   <b>Parries Perfeitos</b>, quebre posturas e libere seu <b>Despertar</b> para tomar o Trono Eterno.
 </div>""", unsafe_allow_html=True)
@@ -1949,6 +2197,8 @@ def render_combat():
             if next_is_boss:
                 ss.enemy = spawn_enemy(ss.floor, is_boss=True)
                 ss.arena_impact = True
+                ss.arena_sfx = "ult"
+                ss.arena_jp_sfx = "ゴゴゴ!!"
                 ss.arena_cutin = (f"CHEFE DO ANDAR {ss.floor}!", "強敵出現 · AMEAÇA EXTREMA", "#ff1e42")
                 log(f"👑 {ss.enemy['name']} bloqueia a escada para o próximo andar!", "ult")
             else:
