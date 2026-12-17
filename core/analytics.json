@@ -1,12 +1,33 @@
 {
   "summary": {
-    "total_runs": 0,
-    "victories": 0,
+    "total_runs": 1,
+    "victories": 1,
     "defeats": 0,
-    "all_kills": 0,
-    "best_score": null,
-    "best_raw": null
+    "all_kills": 18,
+    "best_score": 54.0,
+    "best_raw": 54
   },
-  "per_class": {},
-  "recent_runs": []
+  "per_class": {
+    "Berserker": {
+      "hero_class": "Berserker",
+      "runs": 1,
+      "wins": 1,
+      "best_hits": 54,
+      "best_adj": 54.0
+    }
+  },
+  "recent_runs": [
+    {
+      "player_name": "Nemesis Sadax",
+      "hero_class": "Berserker",
+      "result": "victory",
+      "floor_reached": 5,
+      "hits_used": 54,
+      "adjusted_hits": 54.0,
+      "total_kills": 18,
+      "gold_earned": 2638,
+      "relics_count": 4,
+      "created_at": "17/12/2026 21:37"
+    }
+  ]
 }
