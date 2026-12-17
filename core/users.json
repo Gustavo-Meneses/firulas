@@ -1,3 +1,21 @@
 {
-  "users": {}
+  "users": {
+    "nemesis sadax": {
+      "display_name": "Nemesis Sadax",
+      "total_runs": 1,
+      "victories": 1,
+      "total_kills": 18,
+      "best_by_class": {
+        "Berserker": {
+          "hits_used": 54,
+          "adjusted_hits": 54.0,
+          "total_kills": 18,
+          "gold_earned": 2638,
+          "relics_count": 4,
+          "created_at": "17/12/2026 21:37"
+        }
+      },
+      "last_played": "17/12/2026 21:37"
+    }
+  }
 }
