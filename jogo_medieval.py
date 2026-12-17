@@ -2,12 +2,10 @@ import streamlit as st
 import streamlit.components.v1 as components
 import random
 import time
-import sqlite3
-import os
-from datetime import datetime
+from core.storage import init_db, save_run, get_ranking, get_global_stats
 
 # ============================================================
-# CONFIGURAÇÃO DA PÁGINA
+# CONFIGURAÇÃO DA PÁGINA & INICIALIZAÇÃO DO STORAGE (core/)
 # ============================================================
 st.set_page_config(
     page_title="Dark Castle: Ascensão",
@@ -15,97 +13,6 @@ st.set_page_config(
     layout="centered",
     initial_sidebar_state="collapsed"
 )
-
-# ============================================================
-# BANCO DE DADOS — RANKING & ESTATÍSTICAS (SQLite)
-# ============================================================
-try:
-    DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dark_castle_stats.db")
-except NameError:
-    DB_PATH = "dark_castle_stats.db"
-
-def init_db():
-    with sqlite3.connect(DB_PATH) as conn:
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS runs (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                player_name TEXT NOT NULL,
-                hero_class TEXT NOT NULL,
-                result TEXT NOT NULL,
-                floor_reached INTEGER NOT NULL,
-                hits_used INTEGER NOT NULL,
-                adjusted_hits REAL NOT NULL,
-                total_kills INTEGER NOT NULL,
-                gold_earned INTEGER NOT NULL,
-                relics_count INTEGER NOT NULL,
-                created_at TEXT NOT NULL
-            )
-        """)
-        conn.commit()
-
-def save_run(player_name: str, hero_class: str, result: str, floor_reached: int,
-             hits_used: int, adjusted_hits: float, total_kills: int,
-             gold_earned: int, relics_count: int):
-    clean_name = (player_name or "Lutador Sem Nome").strip()[:22] or "Lutador Sem Nome"
-    with sqlite3.connect(DB_PATH) as conn:
-        conn.execute("""
-            INSERT INTO runs (
-                player_name, hero_class, result, floor_reached, hits_used,
-                adjusted_hits, total_kills, gold_earned, relics_count, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, (
-            clean_name, hero_class, result, floor_reached, hits_used,
-            round(adjusted_hits, 2), total_kills, gold_earned, relics_count,
-            datetime.now().strftime("%d/%m/%Y %H:%M")
-        ))
-        conn.commit()
-
-def get_ranking(class_filter: str = "Todas", limit: int = 10):
-    with sqlite3.connect(DB_PATH) as conn:
-        conn.row_factory = sqlite3.Row
-        if class_filter == "Todas":
-            rows = conn.execute("""
-                SELECT player_name, hero_class, hits_used, adjusted_hits,
-                       total_kills, relics_count, created_at
-                FROM runs
-                WHERE result = 'victory'
-                ORDER BY adjusted_hits ASC, hits_used ASC, id ASC
-                LIMIT ?
-            """, (limit,)).fetchall()
-        else:
-            rows = conn.execute("""
-                SELECT player_name, hero_class, hits_used, adjusted_hits,
-                       total_kills, relics_count, created_at
-                FROM runs
-                WHERE result = 'victory' AND hero_class = ?
-                ORDER BY adjusted_hits ASC, hits_used ASC, id ASC
-                LIMIT ?
-            """, (class_filter, limit)).fetchall()
-    return [dict(r) for r in rows]
-
-def get_global_stats():
-    with sqlite3.connect(DB_PATH) as conn:
-        conn.row_factory = sqlite3.Row
-        summary = dict(conn.execute("""
-            SELECT
-                COUNT(*) AS total_runs,
-                SUM(CASE WHEN result = 'victory' THEN 1 ELSE 0 END) AS victories,
-                COALESCE(SUM(total_kills), 0) AS all_kills,
-                MIN(CASE WHEN result = 'victory' THEN adjusted_hits END) AS best_score,
-                MIN(CASE WHEN result = 'victory' THEN hits_used END) AS best_raw
-            FROM runs
-        """).fetchone())
-        per_class = [dict(r) for r in conn.execute("""
-            SELECT
-                hero_class,
-                COUNT(*) AS runs,
-                SUM(CASE WHEN result = 'victory' THEN 1 ELSE 0 END) AS wins,
-                MIN(CASE WHEN result = 'victory' THEN hits_used END) AS best_hits,
-                MIN(CASE WHEN result = 'victory' THEN adjusted_hits END) AS best_adj
-            FROM runs
-            GROUP BY hero_class
-        """).fetchall()]
-    return summary, {row["hero_class"]: row for row in per_class}
 
 init_db()
 
@@ -439,7 +346,7 @@ div[data-testid="stButton"] > button:disabled {
 CLASSES = {
     "Guerreiro": {
         "icon": "🛡️", "jp": "騎士", "color": "#f5c542",
-        "rank_weight": 0.82,  # Compensa o kit defensivo que naturalmente usa mais turnos
+        "rank_weight": 0.82,
         "hp": 190, "mana": 45, "atk": 14, "def_val": 9,
         "weapon": {"name": "Espada Curta",  "atk": 14, "type": "weapon", "rarity": "comum", "value": 30},
         "armor":  {"name": "Cota de Ferro", "def": 9,  "type": "armor",  "rarity": "comum", "value": 25},
@@ -452,7 +359,7 @@ CLASSES = {
     },
     "Mago": {
         "icon": "🔮", "jp": "魔導士", "color": "#00f0ff",
-        "rank_weight": 1.08,  # Alto burst mágico + 1.7x em itens raros
+        "rank_weight": 1.08,
         "hp": 100, "mana": 140, "atk": 10, "def_val": 3,
         "weapon": {"name": "Cajado Aprendiz", "atk": 10, "type": "weapon", "rarity": "comum", "value": 30},
         "armor":  {"name": "Manto de Linho",  "def": 3,  "type": "armor",  "rarity": "comum", "value": 20},
@@ -465,7 +372,7 @@ CLASSES = {
     },
     "Berserker": {
         "icon": "🪓", "jp": "狂戦士", "color": "#ff1e42",
-        "rank_weight": 1.00,  # Baseline de risco/recompensa
+        "rank_weight": 1.00,
         "hp": 230, "mana": 35, "atk": 13, "def_val": 4,
         "weapon": {"name": "Machado Gasto",  "atk": 13, "type": "weapon", "rarity": "comum", "value": 30},
         "armor":  {"name": "Pelagem Grossa", "def": 4,  "type": "armor",  "rarity": "comum", "value": 20},
@@ -478,7 +385,7 @@ CLASSES = {
     },
     "Assassino": {
         "icon": "🗡️", "jp": "暗殺者", "color": "#b84dff",
-        "rank_weight": 0.95,  # Requer setup de status/veneno para escalar críticos
+        "rank_weight": 0.95,
         "hp": 125, "mana": 65, "atk": 18, "def_val": 2,
         "weapon": {"name": "Adagas Duplas", "atk": 18, "type": "weapon", "rarity": "comum", "value": 30},
         "armor":  {"name": "Couro Negro",   "def": 2,  "type": "armor",  "rarity": "comum", "value": 20},
@@ -621,7 +528,6 @@ const HOST = (() => {
   catch (e) { return window; }
 })();
 
-// Singleton de música tema no window.parent (não interrompe nos reruns do Streamlit!)
 if (!HOST.__DC_BGM) {
   HOST.__DC_BGM = {
     ctx: null,
@@ -706,7 +612,6 @@ if (!HOST.__DC_BGM) {
       const m = this.mode;
 
       if (m === 'menu') {
-        // Tema atmosférico sombrio em Ré menor (106 BPM)
         const bass = [38,0,0,0, 38,0,41,0, 34,0,0,0, 36,0,33,0, 38,0,0,0, 41,0,43,0, 34,0,36,0, 33,0,0,0];
         const arp  = [62,65,69,74, 69,65,62,65, 58,62,65,70, 60,64,67,69, 62,65,69,74, 72,69,65,62, 58,62,65,69, 61,64,69,64];
         if (s % 8 === 0) this.kick(t, false);
@@ -714,7 +619,6 @@ if (!HOST.__DC_BGM) {
         this.synthNote(t, arp[s],  0.22, 'triangle', 1800, 0.13);
       }
       else if (m === 'battle') {
-        // Tema de Batalha Anime Shonen (138 BPM - D menor épico)
         const bass = [38,38,50,38, 38,38,41,43, 34,34,46,34, 36,36,48,36, 38,38,50,38, 41,41,43,41, 34,34,36,36, 33,33,45,33];
         const lead = [62,0,65,67, 69,0,74,0, 72,70,69,67, 65,0,67,69, 62,0,65,67, 69,0,70,72, 74,0,72,70, 69,0,67,65];
         if ([0,6,8,14,16,22,24,30].includes(s)) this.kick(t, false);
@@ -724,7 +628,6 @@ if (!HOST.__DC_BGM) {
         this.synthNote(t, lead[s], 0.20, 'square',   2400, 0.12);
       }
       else if (m === 'boss') {
-        // Tema de Chefe / Fase 2 (156 BPM - Frígio Dominante agressivo)
         const bass = [38,38,39,38, 38,44,38,39, 34,34,35,34, 33,33,39,38, 38,38,50,38, 39,39,51,39, 43,43,41,41, 39,38,33,38];
         const lead = [74,0,75,74, 70,69,66,69, 70,0,74,75, 77,75,74,0, 74,75,74,70, 69,66,69,70, 74,75,78,75, 74,70,69,66];
         if ([0,3,6,8,10,14,16,19,22,24,26,30].includes(s)) this.kick(t, true);
@@ -734,7 +637,6 @@ if (!HOST.__DC_BGM) {
         this.synthNote(t, lead[s], 0.16, 'sawtooth', 3200, 0.14);
       }
       else if (m === 'victory') {
-        // Tema Heroico de Vitória (122 BPM - Ré maior triunfante)
         const bass = [38,0,45,0, 43,0,45,0, 42,0,45,0, 43,0,45,0, 38,0,45,0, 43,0,47,0, 45,0,43,0, 38,0,0,0];
         const lead = [62,66,69,74, 0,71,69,66, 67,71,74,76, 0,74,71,69, 62,66,69,74, 76,74,71,69, 71,74,76,78, 74,0,0,0];
         if (s % 4 === 0) this.kick(t, false);
@@ -790,7 +692,6 @@ const bgmBtn = document.getElementById('bgmBtn');
 const sfxBtn = document.getElementById('sfxBtn');
 const volSlider = document.getElementById('volSlider');
 
-// Sincroniza volume & modo sem interromper a faixa atual
 const savedVol = parseInt(localStorage.getItem('dc_bgm_vol') || '45', 10);
 volSlider.value = savedVol;
 BGM.setVolume(savedVol / 100);
@@ -1176,7 +1077,6 @@ def execute_turn(action: str):
 
     c = CLASSES[ss.hero_class]
 
-    # Validação de recursos antes de contabilizar o golpe
     if action == "skill":
         cost = 0 if ss.hero_status.get("free_skill") else c["skill_cost"]
         if ss.mana < cost:
@@ -1187,7 +1087,6 @@ def execute_turn(action: str):
             st.warning("Barra de Despertar ainda não atingiu 100%!")
             return
 
-    # Contabiliza 1 golpe/ação tática para o ranking
     ss.hits_used += 1
 
     ss.arena_prev_hero_hp  = ss.hp
@@ -2275,10 +2174,10 @@ def render_arena(enemy):
 # ============================================================
 def render_ranking_and_stats():
     summary, per_class = get_global_stats()
-    total_runs = summary["total_runs"] or 0
-    victories  = summary["victories"] or 0
+    total_runs = summary.get("total_runs", 0) or 0
+    victories  = summary.get("victories", 0) or 0
     win_rate   = (victories / total_runs * 100) if total_runs > 0 else 0.0
-    best_score = f"{summary['best_score']:.1f}" if summary["best_score"] is not None else "—"
+    best_score = f"{summary['best_score']:.1f}" if summary.get("best_score") is not None else "—"
 
     st.markdown(f"""
 <div class="kpi-grid">
@@ -2333,7 +2232,6 @@ def render_ranking_and_stats():
   <tbody>{body_html}</tbody>
 </table>""", unsafe_allow_html=True)
 
-    # Estatísticas por classe
     st.markdown("<div class='section-hdr' style='margin-top:14px'>📊 Desempenho por Linhagem</div>", unsafe_allow_html=True)
     ccols = st.columns(4)
     for idx, (cname, cdata) in enumerate(CLASSES.items()):
