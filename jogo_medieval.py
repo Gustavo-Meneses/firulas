@@ -8,230 +8,334 @@ import time
 # ============================================================
 st.set_page_config(
     page_title="Dark Castle: Ascensão",
-    page_icon="🏰",
+    page_icon="⚔️",
     layout="centered",
     initial_sidebar_state="collapsed"
 )
 
 # ============================================================
-# CSS — BASE DARK FANTASY (PRONTO PARA OVERHAUL ANIME NA V3)
+# CSS GLOBAL — DARK SHONEN / PAINEL DE MANGÁ
 # ============================================================
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600;700&family=UnifrakturMaguntia&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Noto+Sans+JP:wght@700;900&family=Rajdhani:wght@600;700&display=swap');
 
 :root {
-  --gold:#c9a84c; --gold-lt:#f0d080; --red:#c0392b; --red-lt:#e74c3c;
-  --blue:#2980b9; --cyan:#00e5ff; --green:#00ff88; --purple:#b366ff;
-  --bg:#0a0608; --bg2:#120d10; --bg3:#1c1520; --border:#3a2a30;
-  --text:#d4b896; --text-lt:#f0e0c8; --shadow:rgba(0,0,0,0.8);
+  --crimson:#ff1e42; --crimson-dk:#8b0018;
+  --gold:#f5c542; --gold-lt:#ffe484;
+  --cyan:#00f0ff; --purple:#b84dff; --green:#00ff88;
+  --ink:#050408; --panel:#110d16; --panel2:#1a1322;
+  --text:#efe6dd; --muted:#9a8da3;
 }
 
-html,body,[data-testid="stAppViewContainer"] {
-  background-color:var(--bg) !important; color:var(--text); font-family:'Cinzel',serif;
+html, body, [data-testid="stAppViewContainer"] {
+  background-color: #07050a !important;
+  color: var(--text);
+  font-family: 'Rajdhani', sans-serif;
 }
+
+/* Fundo com textura halftone (retícula de mangá) + brilho carmesim */
 [data-testid="stAppViewContainer"] {
   background-image:
-    radial-gradient(ellipse 80% 60% at 50% 0%,rgba(100,20,20,.18) 0%,transparent 70%),
-    repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(255,255,255,.012) 2px,rgba(255,255,255,.012) 4px);
+    radial-gradient(circle at 50% -10%, rgba(255, 30, 66, 0.22), transparent 55%),
+    radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 10px 10px;
 }
-#MainMenu,footer,header,[data-testid="stToolbar"],
-[data-testid="stDecoration"],[data-testid="stStatusWidget"]{display:none !important;}
-[data-testid="block-container"]{padding:1.5rem 1rem 3rem;max-width:820px;margin:auto;}
 
-.stTabs [data-baseweb="tab-list"]{gap:4px;background:var(--bg2);border-radius:8px;padding:4px;}
-.stTabs [data-baseweb="tab"]{font-family:'Cinzel',serif;font-size:.78rem;letter-spacing:.08em;
-  color:var(--text);background:transparent;border-radius:6px;padding:8px 14px;}
-.stTabs [aria-selected="true"]{background:linear-gradient(135deg,#3a1a1a,#2a1020) !important;
-  color:var(--gold) !important;box-shadow:inset 0 1px 0 rgba(201,168,76,.3),0 0 12px rgba(201,168,76,.15);}
-.stTabs [data-baseweb="tab-panel"]{padding-top:1rem;}
+#MainMenu, footer, header, [data-testid="stToolbar"],
+[data-testid="stDecoration"], [data-testid="stStatusWidget"] { display: none !important; }
+[data-testid="block-container"] { padding: 1.2rem 1rem 3rem; max-width: 840px; margin: auto; }
 
-div[data-testid="stButton"]>button{font-family:'Cinzel',serif !important;font-weight:700 !important;
-  letter-spacing:.06em !important;text-transform:uppercase;font-size:.7rem !important;
-  width:100% !important;padding:10px 8px !important;border-radius:6px !important;transition:all .15s ease !important;
-  background:linear-gradient(180deg,#3a2a08 0%,#241a05 50%,#160f03 100%) !important;
-  color:var(--gold-lt) !important;border:1px solid rgba(201,168,76,.3) !important;
-  box-shadow:0 4px 0 #0a0601,0 5px 8px rgba(0,0,0,.6),inset 0 1px 0 rgba(201,168,76,.2) !important;}
-div[data-testid="stButton"]>button:hover{transform:translateY(1px) !important;
-  box-shadow:0 3px 0 #0a0601,0 4px 6px rgba(0,0,0,.6) !important;}
-div[data-testid="stButton"]>button:disabled{opacity:.42 !important;cursor:not-allowed !important;transform:none !important;}
-hr{border-color:var(--border) !important;margin:12px 0 !important;}
+/* ── TABS ESTILO JRPG ── */
+.stTabs [data-baseweb="tab-list"] {
+  gap: 6px; background: #0c0910; border: 2px solid #261c30;
+  padding: 5px; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+.stTabs [data-baseweb="tab"] {
+  font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: .92rem;
+  letter-spacing: .12em; color: var(--muted); background: transparent;
+  padding: 7px 16px; text-transform: uppercase;
+}
+.stTabs [aria-selected="true"] {
+  background: linear-gradient(110deg, #8b0018, #ff1e42) !important;
+  color: #fff !important;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  text-shadow: 0 1px 4px rgba(0,0,0,.8);
+}
+.stTabs [data-baseweb="tab-panel"] { padding-top: .9rem; }
 
-/* ── TITLE & FLOOR ── */
-.castle-title{font-family:'UnifrakturMaguntia',cursive;font-size:clamp(2.6rem,8vw,4.8rem);
-  text-align:center;line-height:1.1;margin:0 0 4px;
-  background:linear-gradient(180deg,#f0d080 0%,#c9a84c 40%,#7a5a20 100%);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-  filter:drop-shadow(0 2px 6px rgba(201,168,76,.5)) drop-shadow(0 4px 18px rgba(0,0,0,.9));letter-spacing:.04em;}
-.castle-subtitle{font-family:'Cinzel',serif;font-size:.82rem;letter-spacing:.35em;
-  text-transform:uppercase;color:#7a6040;text-align:center;margin-bottom:28px;}
-.floor-3d{display:inline-block;font-family:'Cinzel Decorative',serif;font-size:1.05rem;
-  font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#0a0608;
-  background:linear-gradient(180deg,#f0d080 0%,#c9a84c 50%,#7a5a20 100%);
-  padding:8px 28px;border-radius:40px;
-  box-shadow:0 2px 0 #3a2a00,0 4px 0 #2a1a00,0 6px 0 #1a0a00,0 8px 0 rgba(0,0,0,.5),
-             0 12px 24px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,240,.5);
-  transform:perspective(200px) rotateX(8deg);text-shadow:0 1px 2px rgba(255,255,200,.4);}
-.floor-wrapper{text-align:center;margin-bottom:18px;}
+/* ── BOTÕES ESTILO ANIME / MANGÁ ── */
+div[data-testid="stButton"] > button {
+  font-family: 'Rajdhani', sans-serif !important;
+  font-weight: 700 !important;
+  font-size: .88rem !important;
+  letter-spacing: .09em !important;
+  text-transform: uppercase;
+  width: 100% !important;
+  padding: 10px 10px !important;
+  border-radius: 3px !important;
+  color: #fff !important;
+  background: linear-gradient(135deg, #251a30 0%, #150e1c 100%) !important;
+  border: 2px solid #f5c542 !important;
+  box-shadow: 4px 4px 0 #000 !important;
+  transition: transform .1s ease, box-shadow .1s ease, filter .15s ease !important;
+}
+div[data-testid="stButton"] > button:hover {
+  transform: translate(-1px, -1px) !important;
+  box-shadow: 5px 5px 0 #000, 0 0 14px rgba(245, 197, 66, .35) !important;
+  filter: brightness(1.12);
+}
+div[data-testid="stButton"] > button:active {
+  transform: translate(2px, 2px) !important;
+  box-shadow: 1px 1px 0 #000 !important;
+}
+div[data-testid="stButton"] > button:disabled {
+  opacity: .38 !important; border-color: #463a52 !important;
+  box-shadow: 2px 2px 0 #000 !important; transform: none !important;
+}
 
-/* ── HERO PANEL ── */
-.hero-3d{background:linear-gradient(135deg,rgba(60,20,20,.95) 0%,rgba(25,12,18,.95) 100%);
-  border:1px solid rgba(201,168,76,.3);border-radius:12px;padding:16px 18px;
-  margin-bottom:14px;position:relative;overflow:hidden;
-  box-shadow:0 1px 0 rgba(201,168,76,.2) inset,0 -1px 0 rgba(0,0,0,.6) inset,6px 6px 20px rgba(0,0,0,.7);}
-.hero-name{font-family:'Cinzel Decorative',serif;font-size:.92rem;font-weight:700;
-  letter-spacing:.08em;color:var(--gold-lt);text-shadow:0 0 12px rgba(201,168,76,.5);}
-.hero-gold{font-family:'Cinzel',serif;font-weight:700;color:var(--gold-lt);font-size:.92rem;}
-.stat-row{display:flex;align-items:center;gap:10px;margin:5px 0;}
-.stat-label{font-size:.68rem;letter-spacing:.08em;color:#8a7060;min-width:74px;}
-.bar-wrap{flex:1;height:11px;background:rgba(255,255,255,.07);border-radius:6px;overflow:hidden;
-  box-shadow:inset 0 2px 4px rgba(0,0,0,.6);}
-.bar-fill-hp{height:100%;border-radius:6px;
-  background:linear-gradient(90deg,#7b0000,#c0392b 60%,#ff6b6b);
-  box-shadow:0 0 8px rgba(192,57,43,.7);transition:width .35s ease;}
-.bar-fill-mp{height:100%;border-radius:6px;
-  background:linear-gradient(90deg,#003070,#2980b9 60%,#5dade2);
-  box-shadow:0 0 8px rgba(41,128,185,.7);transition:width .35s ease;}
-.bar-fill-od{height:100%;border-radius:6px;
-  background:linear-gradient(90deg,#6a1b9a,#b366ff 60%,#ffd740);
-  box-shadow:0 0 10px rgba(179,102,255,.8);transition:width .35s ease;}
-.stat-val{font-size:.72rem;color:var(--text);min-width:62px;text-align:right;}
-.equip-row{margin-top:10px;padding-top:8px;border-top:1px solid rgba(201,168,76,.15);
-  display:flex;flex-wrap:wrap;gap:12px;font-size:.7rem;color:#8a7060;}
-.equip-val{color:var(--text);font-weight:600;}
-.relic-strip{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;}
-.relic-pill{font-size:.62rem;padding:2px 8px;border-radius:10px;
-  background:rgba(179,102,255,.15);border:1px solid rgba(179,102,255,.45);color:#e0b8ff;}
-.fury-badge{display:inline-block;background:linear-gradient(135deg,#8b0000,#c0392b);
-  color:#fff;font-size:.6rem;font-weight:700;letter-spacing:.1em;
-  padding:2px 8px;border-radius:10px;animation:pulse-red 1s ease-in-out infinite;}
-.buff-badge{display:inline-block;background:rgba(0,229,255,.16);border:1px solid rgba(0,229,255,.5);
-  color:#7ef4ff;font-size:.6rem;font-weight:700;padding:2px 7px;border-radius:10px;margin-left:4px;}
-@keyframes pulse-red{0%,100%{box-shadow:0 0 8px rgba(192,57,43,.8);}50%{box-shadow:0 0 18px rgba(255,80,80,1);}}
+/* Cores contextuais dos botões de combate */
+.btn-atk div[data-testid="stButton"] > button {
+  background: linear-gradient(135deg, #c90f2e 0%, #6b0014 100%) !important;
+  border-color: #ff6b81 !important;
+}
+.btn-skill div[data-testid="stButton"] > button {
+  background: linear-gradient(135deg, #0077a8 0%, #062d4d 100%) !important;
+  border-color: #00f0ff !important;
+}
+.btn-def div[data-testid="stButton"] > button {
+  background: linear-gradient(135deg, #8a6408 0%, #3d2b02 100%) !important;
+  border-color: #ffe484 !important;
+}
+.btn-ult-ready div[data-testid="stButton"] > button {
+  background: linear-gradient(115deg, #7b1fa2 0%, #ff1e42 50%, #f5c542 100%) !important;
+  border-color: #fff !important;
+  animation: ult-pulse 1.1s ease-in-out infinite;
+}
+@keyframes ult-pulse {
+  0%, 100% { box-shadow: 4px 4px 0 #000, 0 0 12px rgba(255, 30, 66, .75); }
+  50%      { box-shadow: 4px 4px 0 #000, 0 0 26px rgba(245, 197, 66, 1); }
+}
 
-/* ── TACTICAL ENEMY BAR ── */
-.enemy-stats-bar{background:rgba(20,8,12,.85);border:1px solid rgba(192,57,43,.3);
-  border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:.72rem;color:#c89898;}
-.enemy-top-line{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:6px;}
-.enemy-intent-box{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;
-  padding-top:6px;border-top:1px solid rgba(255,255,255,.07);font-size:.68rem;}
-.intent-danger{color:#ff5252;font-weight:700;text-shadow:0 0 8px rgba(255,82,82,.5);}
-.intent-normal{color:#f0d080;font-weight:600;}
-.intent-status{color:#ff8a65;font-weight:700;}
-.intent-def{color:#5dade2;font-weight:700;}
-.status-chip{display:inline-block;font-size:.62rem;padding:2px 7px;border-radius:8px;margin-right:4px;font-weight:700;}
-.st-bleed{background:rgba(192,57,43,.28);border:1px solid #e74c3c;color:#ff8a80;}
-.st-burn{background:rgba(230,126,34,.28);border:1px solid #f39c12;color:#ffd180;}
-.st-poison{background:rgba(39,174,96,.28);border:1px solid #2ecc71;color:#b9f6ca;}
-.st-vuln{background:rgba(155,89,182,.35);border:1px solid #d580ff;color:#f3d1ff;}
-.st-stun{background:rgba(241,196,15,.28);border:1px solid #f1c40f;color:#fff59d;}
-.boss-tag{background:linear-gradient(135deg,#8b0000,#ff3d00);color:#fff;font-size:.6rem;
-  font-weight:700;padding:2px 8px;border-radius:8px;letter-spacing:.1em;}
+/* ── TÍTULO & ANDAR ── */
+.castle-title {
+  font-family: 'Cinzel Decorative', serif; font-weight: 900;
+  font-size: clamp(2.4rem, 7.5vw, 4.3rem); text-align: center; line-height: 1.05;
+  color: #fff; text-transform: uppercase; letter-spacing: .06em;
+  text-shadow: 4px 4px 0 #000, -2px -2px 0 #ff1e42, 0 0 28px rgba(255,30,66,.55);
+  margin: 0;
+}
+.castle-jp {
+  font-family: 'Noto Sans JP', sans-serif; font-weight: 900; font-size: .85rem;
+  letter-spacing: .45em; text-align: center; color: var(--crimson);
+  text-shadow: 0 0 12px rgba(255,30,66,.6); margin: 4px 0 18px;
+}
+.floor-wrapper { text-align: center; margin-bottom: 14px; }
+.floor-badge {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: linear-gradient(110deg, #16101e, #2a1020);
+  border: 2px solid var(--crimson); padding: 6px 26px;
+  transform: skewX(-12deg); box-shadow: 5px 5px 0 #000;
+}
+.floor-badge span {
+  transform: skewX(12deg); font-family: 'Cinzel Decorative', serif;
+  font-weight: 900; font-size: 1rem; letter-spacing: .14em; color: #fff;
+}
+.floor-jp-tag { color: var(--gold) !important; font-family: 'Noto Sans JP', sans-serif !important; font-size: .78rem !important; }
 
-/* ── EVENT & RELIC CARDS ── */
-.event-card{background:linear-gradient(135deg,rgba(35,14,28,.96),rgba(15,8,18,.96));
-  border:1px solid rgba(179,102,255,.45);border-radius:12px;padding:18px;margin-bottom:14px;
-  box-shadow:0 0 24px rgba(130,40,200,.2);}
-.event-title{font-family:'Cinzel Decorative',serif;font-size:.95rem;color:#e0b8ff;margin-bottom:6px;}
-.event-desc{font-size:.76rem;color:#c9b4cc;line-height:1.6;}
-.relic-card{background:linear-gradient(135deg,rgba(40,18,45,.95),rgba(18,10,24,.95));
-  border:1px solid rgba(201,168,76,.4);border-radius:10px;padding:14px;margin-bottom:8px;min-height:115px;}
-.relic-name{font-family:'Cinzel Decorative',serif;font-size:.78rem;color:var(--gold-lt);margin-bottom:6px;}
-.relic-desc{font-size:.68rem;color:#b8a4b8;line-height:1.5;}
+/* ── PAINEL DO HERÓI (HUD SHONEN) ── */
+.hero-hud {
+  background: linear-gradient(135deg, #17101f 0%, #0d0912 100%);
+  border: 2px solid #352445; border-left: 5px solid var(--crimson);
+  padding: 14px 16px; margin-bottom: 12px; position: relative;
+  box-shadow: 6px 6px 0 #000;
+}
+.hero-hud.low-hp {
+  border-color: var(--crimson);
+  box-shadow: 6px 6px 0 #000, inset 0 0 30px rgba(255, 30, 66, .25);
+}
+.hero-name {
+  font-family: 'Cinzel Decorative', serif; font-size: .95rem; font-weight: 900;
+  color: #fff; letter-spacing: .08em; text-shadow: 2px 2px 0 #000;
+}
+.hero-gold {
+  font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 1rem;
+  color: var(--gold-lt); background: #09060d; border: 1px solid var(--gold);
+  padding: 1px 10px; transform: skewX(-10deg); display: inline-block;
+}
+.stat-row { display: flex; align-items: center; gap: 10px; margin: 5px 0; }
+.stat-label { font-size: .76rem; font-weight: 700; letter-spacing: .08em; color: var(--muted); min-width: 82px; }
+.bar-wrap {
+  flex: 1; height: 12px; background: #07050a; border: 1.5px solid #3a2d4a;
+  transform: skewX(-16deg); overflow: hidden; box-shadow: inset 0 2px 4px #000;
+}
+.bar-fill-hp { height: 100%; background: linear-gradient(90deg, #9b001c, #ff1e42 65%, #ff758c); transition: width .35s ease; }
+.bar-fill-mp { height: 100%; background: linear-gradient(90deg, #004e89, #00b4d8 65%, #80f4ff); transition: width .35s ease; }
+.bar-fill-od { height: 100%; background: linear-gradient(90deg, #6a00f4, #d500f9 60%, #ffe484); transition: width .35s ease; }
+.stat-val { font-size: .82rem; font-weight: 700; color: #fff; min-width: 68px; text-align: right; }
 
-/* ── CLASS CARDS / LORE / INV / MKT / LOG / GAMEOVER ── */
-.class-card{background:linear-gradient(135deg,rgba(40,20,20,.9),rgba(20,10,15,.9));
-  border:1px solid rgba(201,168,76,.2);border-radius:12px;padding:16px;margin-bottom:10px;
-  box-shadow:4px 4px 16px rgba(0,0,0,.7);}
-.class-icon{font-size:1.9rem;margin-bottom:6px;display:block;}
-.class-name{font-family:'Cinzel Decorative',serif;font-size:.82rem;color:var(--gold-lt);font-weight:700;margin-bottom:6px;}
-.class-desc{font-size:.66rem;color:#9a8070;line-height:1.5;margin-bottom:10px;}
-.cs-stat-row{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
-.cs-stat-label{font-size:.62rem;color:#7a6050;min-width:66px;}
-.cs-stat-bar-bg{flex:1;height:5px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;}
-.cs-stat-bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,#c9a84c,#f0d080);}
+.equip-row {
+  margin-top: 9px; padding-top: 8px; border-top: 1px dashed rgba(255,255,255,.14);
+  display: flex; flex-wrap: wrap; gap: 12px; font-size: .78rem; color: var(--muted);
+}
+.equip-val { font-weight: 700; }
+.relic-strip { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+.relic-pill {
+  font-size: .72rem; font-weight: 700; padding: 2px 9px;
+  background: rgba(184, 77, 255, .16); border: 1.5px solid var(--purple);
+  color: #ebd1ff; transform: skewX(-8deg);
+}
+.fury-badge {
+  display: inline-block; background: var(--crimson); color: #fff; font-size: .68rem;
+  font-weight: 700; padding: 1px 8px; border: 1px solid #fff;
+  transform: skewX(-10deg); animation: pulse-red .8s infinite;
+}
+.buff-badge {
+  display: inline-block; background: rgba(0, 240, 255, .15); border: 1px solid var(--cyan);
+  color: var(--cyan); font-size: .68rem; font-weight: 700; padding: 1px 7px;
+  transform: skewX(-10deg); margin-left: 4px;
+}
+@keyframes pulse-red { 0%,100% { box-shadow: 0 0 6px var(--crimson); } 50% { box-shadow: 0 0 18px #ff5277; } }
 
-.lore-card{background:linear-gradient(135deg,rgba(20,12,8,.95),rgba(12,8,10,.95));
-  border:1px solid rgba(201,168,76,.15);border-radius:10px;padding:18px 20px;margin:14px 0;
-  font-size:.76rem;color:#8a7060;line-height:1.7;font-style:italic;}
-.lore-title{font-family:'Cinzel Decorative',serif;font-size:.82rem;color:var(--gold);
-  font-style:normal;letter-spacing:.1em;margin-bottom:8px;display:block;}
+/* ── BARRA TÁTICA DO INIMIGO ── */
+.enemy-stats-bar {
+  background: linear-gradient(135deg, #1b0b12, #0d070c);
+  border: 2px solid #591625; border-right: 5px solid var(--crimson);
+  padding: 10px 14px; margin-bottom: 12px; box-shadow: 5px 5px 0 #000;
+  font-size: .82rem; color: #e2c9d2;
+}
+.enemy-top-line { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 6px; }
+.enemy-intent-box {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  padding-top: 7px; border-top: 1px dashed rgba(255,255,255,.15); font-size: .8rem;
+}
+.intent-danger { color: #ff4757; font-weight: 700; text-shadow: 0 0 10px rgba(255,71,87,.7); }
+.intent-normal { color: var(--gold-lt); font-weight: 700; }
+.intent-status { color: #ff9f43; font-weight: 700; }
+.intent-def    { color: var(--cyan); font-weight: 700; }
+.status-chip {
+  display: inline-block; font-size: .7rem; padding: 1px 8px; margin-right: 4px;
+  font-weight: 700; transform: skewX(-8deg); border: 1px solid;
+}
+.st-bleed  { background: rgba(255,30,66,.22); border-color: #ff4757; color: #ff99a8; }
+.st-burn   { background: rgba(255,159,67,.22); border-color: #ff9f43; color: #ffd8a8; }
+.st-poison { background: rgba(0,255,136,.18); border-color: #00ff88; color: #b9f6ca; }
+.st-vuln   { background: rgba(184,77,255,.28); border-color: #d580ff; color: #f3d1ff; }
+.st-stun   { background: rgba(245,197,66,.24); border-color: #ffe484; color: #fff59d; }
+.boss-tag  {
+  background: linear-gradient(90deg, #ff1e42, #ff6d00); color: #fff; font-size: .68rem;
+  font-weight: 700; padding: 1px 8px; border: 1px solid #fff; transform: skewX(-10deg);
+}
 
-.inv-item,.mkt-item{background:rgba(28,16,20,.88);border:1px solid rgba(201,168,76,.18);
-  border-radius:8px;padding:10px 14px;margin-bottom:8px;}
-.inv-item{display:flex;align-items:center;gap:10px;}
-.inv-item.rare,.mkt-item.rare{border-color:rgba(0,229,255,.4);box-shadow:0 0 12px rgba(0,229,255,.12);}
-.inv-name,.mkt-name{font-size:.78rem;color:var(--text-lt);font-weight:600;}
-.inv-attr,.mkt-sub{font-size:.68rem;color:#8a7060;}
-.inv-val{font-size:.7rem;color:var(--gold);}
-.price-tag{display:inline-block;background:linear-gradient(135deg,#3a2a08,#1a1203);
-  border:1px solid rgba(201,168,76,.3);border-radius:12px;padding:2px 10px;font-size:.72rem;color:var(--gold-lt);}
+/* ── CARDS DE MANGÁ (CLASSES, EVENTOS, RELÍQUIAS, INV, MERCADO) ── */
+.manga-card {
+  background: linear-gradient(140deg, #171020 0%, #0d0914 100%);
+  border: 2px solid #352445; padding: 15px; margin-bottom: 10px;
+  box-shadow: 5px 5px 0 #000; position: relative;
+}
+.manga-card.rare { border-color: var(--cyan); box-shadow: 5px 5px 0 #000, 0 0 14px rgba(0,240,255,.16); }
+.manga-card.event { border-color: var(--purple); border-left: 5px solid var(--purple); }
+.class-name { font-family: 'Cinzel Decorative', serif; font-size: .92rem; color: var(--gold-lt); font-weight: 900; margin-bottom: 5px; }
+.class-desc { font-size: .78rem; color: #b7a8c4; line-height: 1.45; margin-bottom: 10px; }
+.cs-stat-row { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+.cs-stat-label { font-size: .72rem; font-weight: 700; color: var(--muted); min-width: 72px; text-transform: uppercase; }
+.cs-stat-bar-bg { flex: 1; height: 7px; background: #08050c; border: 1px solid #332642; transform: skewX(-14deg); overflow: hidden; }
+.cs-stat-bar-fill { height: 100%; background: linear-gradient(90deg, var(--crimson), var(--gold)); }
 
-.log-wrap{background:rgba(10,6,8,.92);border:1px solid rgba(201,168,76,.12);
-  border-radius:8px;padding:10px 14px;margin-top:14px;max-height:140px;overflow-y:auto;}
-.log-line{font-size:.71rem;color:#7a6858;line-height:1.7;border-bottom:1px solid rgba(255,255,255,.04);padding-bottom:2px;}
-.log-line:first-child{color:var(--text-lt);}
-.log-line.crit{color:#ff6b6b;} .log-line.loot{color:var(--gold-lt);}
-.log-line.level{color:var(--green);} .log-line.magic{color:#5dade2;} .log-line.ult{color:#e0b8ff;font-weight:700;}
+.lore-card {
+  background: #0e0a14; border: 2px solid #2f223d; border-left: 5px solid var(--gold);
+  padding: 15px 18px; margin: 12px 0; font-size: .86rem; color: #c7b8d1;
+  line-height: 1.6; box-shadow: 5px 5px 0 #000;
+}
+.lore-title { font-family: 'Cinzel Decorative', serif; font-size: .88rem; color: var(--gold-lt); display: block; margin-bottom: 6px; }
 
-.gameover-wrap{text-align:center;padding:30px 20px;}
-.gameover-title{font-family:'UnifrakturMaguntia',cursive;font-size:3.8rem;color:#c0392b;
-  text-shadow:0 0 30px rgba(192,57,43,.8);}
-.gameover-stats{background:rgba(20,10,12,.9);border:1px solid rgba(192,57,43,.3);
-  border-radius:10px;padding:18px;margin:18px auto;max-width:340px;font-size:.8rem;line-height:1.9;}
-.section-hdr{font-family:'Cinzel Decorative',serif;font-size:.72rem;letter-spacing:.18em;
-  text-transform:uppercase;color:#7a6048;margin:6px 0 10px;
-  border-bottom:1px solid rgba(201,168,76,.12);padding-bottom:5px;}
-.skill-hint{font-size:.64rem;color:#8a7868;text-align:center;margin-top:4px;}
+.inv-item { display: flex; align-items: center; gap: 10px; }
+.inv-name { font-size: .88rem; font-weight: 700; color: #fff; }
+.inv-attr { font-size: .76rem; color: var(--muted); }
+.price-tag {
+  background: #09060d; border: 1.5px solid var(--gold); color: var(--gold-lt);
+  padding: 1px 10px; font-size: .82rem; font-weight: 700; transform: skewX(-10deg);
+}
+
+.log-wrap {
+  background: #09060d; border: 2px solid #261b33; padding: 10px 14px;
+  margin-top: 14px; max-height: 145px; overflow-y: auto; box-shadow: 4px 4px 0 #000;
+}
+.log-line { font-size: .8rem; color: #8c7e99; line-height: 1.55; border-bottom: 1px solid rgba(255,255,255,.05); padding: 2px 0; }
+.log-line:first-child { color: #fff; font-weight: 700; }
+.log-line.crit { color: #ff5277; } .log-line.loot { color: var(--gold-lt); }
+.log-line.level { color: var(--green); } .log-line.magic { color: var(--cyan); }
+.log-line.ult { color: #e2a8ff; font-weight: 700; }
+
+.gameover-wrap { text-align: center; padding: 24px 16px; }
+.gameover-title {
+  font-family: 'Cinzel Decorative', serif; font-size: 3.1rem; font-weight: 900;
+  color: var(--crimson); text-shadow: 4px 4px 0 #000, 0 0 28px rgba(255,30,66,.8);
+}
+.gameover-stats {
+  background: #120c18; border: 2px solid var(--crimson); padding: 18px;
+  margin: 16px auto; max-width: 340px; font-size: .92rem; line-height: 1.85;
+  box-shadow: 6px 6px 0 #000;
+}
+.section-hdr {
+  font-family: 'Cinzel Decorative', serif; font-size: .8rem; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--gold); margin: 6px 0 10px;
+  border-bottom: 2px solid #2a1d38; padding-bottom: 5px;
+}
+.skill-hint { font-size: .76rem; color: #a89ab5; text-align: center; margin-top: 6px; }
 </style>
 """, unsafe_allow_html=True)
 
 
 # ============================================================
-# CONSTANTES DE CLASSES, INIMIGOS, BOSSES, RELÍQUIAS E EVENTOS
+# CONSTANTES DE CLASSES, INIMIGOS, BOSSES E RELÍQUIAS
 # ============================================================
 CLASSES = {
     "Guerreiro": {
-        "icon": "🛡️", "hp": 190, "mana": 45, "atk": 14, "def_val": 9,
+        "icon": "🛡️", "jp": "騎士", "color": "#f5c542",
+        "hp": 190, "mana": 45, "atk": 14, "def_val": 9,
         "weapon": {"name": "Espada Curta",  "atk": 14, "type": "weapon", "rarity": "comum", "value": 30},
         "armor":  {"name": "Cota de Ferro", "def": 9,  "type": "armor",  "rarity": "comum", "value": 25},
         "desc": "Passiva: 20% bloqueio. Técnica: Golpe Escudado (quebra 2 de Postura). Ultimate: Bastião Absoluto.",
         "skill_name": "Golpe Escudado", "skill_cost": 15,
         "skill_desc": "Dano + quebra 2 de Postura + reduz 30% do dano neste turno.",
-        "ult_name": "Bastião Absoluto",
+        "ult_name": "Bastião Absoluto", "ult_jp": "絶対防壁",
         "ult_desc": "Golpe pesado + cura 30% HP + anula e contra-ataca o próximo golpe.",
         "stats": {"força": 4, "agilidade": 2, "magia": 2},
     },
     "Mago": {
-        "icon": "🔮", "hp": 100, "mana": 140, "atk": 10, "def_val": 3,
+        "icon": "🔮", "jp": "魔導士", "color": "#00f0ff",
+        "hp": 100, "mana": 140, "atk": 10, "def_val": 3,
         "weapon": {"name": "Cajado Aprendiz", "atk": 10, "type": "weapon", "rarity": "comum", "value": 30},
         "armor":  {"name": "Manto de Linho",  "def": 3,  "type": "armor",  "rarity": "comum", "value": 20},
         "desc": "Passiva: Itens RAROS +70% poder mágico. Técnica: Chama Arcana (Queimadura). Ultimate: Domínio do Vazio.",
         "skill_name": "Chama Arcana", "skill_cost": 15,
         "skill_desc": "Alto dano mágico + Queimadura (2 turnos, -20% ATK inimigo).",
-        "ult_name": "Domínio do Vazio",
+        "ult_name": "Domínio do Vazio", "ult_jp": "虚無領域",
         "ult_desc": "Explosão arcana massiva + Queimadura + próxima Técnica grátis.",
         "stats": {"força": 1, "agilidade": 2, "magia": 5},
     },
     "Berserker": {
-        "icon": "🪓", "hp": 230, "mana": 35, "atk": 13, "def_val": 4,
+        "icon": "🪓", "jp": "狂戦士", "color": "#ff1e42",
+        "hp": 230, "mana": 35, "atk": 13, "def_val": 4,
         "weapon": {"name": "Machado Gasto",  "atk": 13, "type": "weapon", "rarity": "comum", "value": 30},
         "armor":  {"name": "Pelagem Grossa", "def": 4,  "type": "armor",  "rarity": "comum", "value": 20},
         "desc": "Passiva: <25% HP ativa Fúria (+85% dano). Técnica: Corte Sangrento (Sangramento). Ultimate: Fúria Carmesim.",
         "skill_name": "Corte Sangrento", "skill_cost": 10,
         "skill_desc": "Sacrifica 6% HP por golpe brutal + Sangramento (3t) + 35% Despertar.",
-        "ult_name": "Fúria Carmesim",
+        "ult_name": "Fúria Carmesim", "ult_jp": "紅蓮狂乱",
         "ult_desc": "Dano colossal escalado pelo HP perdido + roubo de vida de 35%.",
         "stats": {"força": 5, "agilidade": 3, "magia": 1},
     },
     "Assassino": {
-        "icon": "🗡️", "hp": 125, "mana": 65, "atk": 18, "def_val": 2,
+        "icon": "🗡️", "jp": "暗殺者", "color": "#b84dff",
+        "hp": 125, "mana": 65, "atk": 18, "def_val": 2,
         "weapon": {"name": "Adagas Duplas", "atk": 18, "type": "weapon", "rarity": "comum", "value": 30},
         "armor":  {"name": "Couro Negro",   "def": 2,  "type": "armor",  "rarity": "comum", "value": 20},
         "desc": "Passiva: 28% esquiva + 20% stun. Técnica: Lâmina Sombria (Veneno + Crítico em status). Ultimate: Mil Sombras.",
         "skill_name": "Lâmina Sombria", "skill_cost": 15,
         "skill_desc": "Aplica Veneno (3t). Crítico garantido se inimigo tiver status negativo.",
-        "ult_name": "Corte das Mil Sombras",
+        "ult_name": "Corte das Mil Sombras", "ult_jp": "千影一閃",
         "ult_desc": "3 ataques rápidos + Sangramento + Stun garantido no alvo.",
         "stats": {"força": 3, "agilidade": 5, "magia": 2},
     },
@@ -254,23 +358,23 @@ BOSSES = {
 }
 
 RELICS_POOL = [
-    {"id": "lamina_sedenta",  "icon": "🩸", "name": "Lâmina Sedenta",
+    {"id": "lamina_sedenta",   "icon": "🩸", "name": "Lâmina Sedenta",
      "desc": "+30% de dano em ataques, mas perde 4% do HP máximo ao atacar."},
-    {"id": "eco_arcano",      "icon": "🔮", "name": "Eco Arcano",
+    {"id": "eco_arcano",       "icon": "🔮", "name": "Eco Arcano",
      "desc": "30% de chance de sua Técnica de Classe disparar uma segunda vez."},
-    {"id": "instinto_sombrio","icon": "💨", "name": "Instinto Sombrio",
+    {"id": "instinto_sombrio", "icon": "💨", "name": "Instinto Sombrio",
      "desc": "+12% de esquiva. Esquivar ou dar Parry garante Crítico no próximo golpe."},
-    {"id": "coracao_ferro",   "icon": "🛡️", "name": "Coração de Ferro",
+    {"id": "coracao_ferro",    "icon": "🛡️", "name": "Coração de Ferro",
      "desc": "+35 HP Máximo imediato e +6 DEF permanente."},
-    {"id": "presa_vampiro",   "icon": "🦇", "name": "Presa do Vampiro",
+    {"id": "presa_vampiro",    "icon": "🦇", "name": "Presa do Vampiro",
      "desc": "Recupera 15% do HP máximo sempre que derrota um inimigo."},
-    {"id": "foco_ki",         "icon": "⚡", "name": "Núcleo de Despertar",
+    {"id": "foco_ki",          "icon": "⚡", "name": "Núcleo de Despertar",
      "desc": "Ganha +50% mais barra de Despertar (Overdrive) em todas as ações."},
-    {"id": "lamina_toxica",   "icon": "☠️", "name": "Lâmina Tóxica",
+    {"id": "lamina_toxica",    "icon": "☠️", "name": "Lâmina Tóxica",
      "desc": "Ataques básicos têm 35% de chance de aplicar Sangramento ou Veneno."},
-    {"id": "quebrador",       "icon": "💥", "name": "Quebrador de Guarda",
+    {"id": "quebrador",        "icon": "💥", "name": "Quebrador de Guarda",
      "desc": "+1 dano de Postura em Técnicas e +25% de dano contra alvos Vulneráveis."},
-    {"id": "olho_carmesim",   "icon": "👁️", "name": "Olho Carmesim",
+    {"id": "olho_carmesim",    "icon": "👁️", "name": "Olho Carmesim",
      "desc": "+20% de chance de Crítico (1.6x dano) em todos os golpes."},
 ]
 
@@ -291,15 +395,15 @@ MARKET_POOL = {
 }
 
 LORE_PER_FLOOR = {
-    1: "O portão rangeu ao fechar atrás de você. O cheiro de podridão e pedra úmida preencheu seus pulmões.",
-    2: "As tochas piscam. Nas paredes, marcas de garras — muitas. Alguém tentou escapar.",
-    3: "Uma inscrição na pedra: 'Os que chegaram até aqui já não eram humanos por inteiro.'",
-    4: "O calor aumenta. O chão vibra. Algo antigo desperta nas profundezas.",
-    5: "Você chegou ao topo. O trono vazio pulsa com energia escura. O castelo aguarda seu novo rei.",
+    1: "O portão rangeu ao fechar atrás de você. O cheiro de ferro e pedra úmida anuncia o primeiro teste.",
+    2: "As tochas oscilam em violeta. Nas paredes, cortes profundos — lâminas de quem tentou fugir.",
+    3: "Inscrição na pedra: 'Os que atravessaram este salão deixaram sua humanidade nos degraus.'",
+    4: "A pressão atmosférica esmaga o peito. Uma aura carmesim pulsa acima das nuvens de cinza.",
+    5: "Topo da torre. Sob a Lua de Sangue, o Trono Eterno aguarda quem sobreviver ao último duelo.",
 }
 
 RARITY_COLORS = {
-    "comum": "#d4b896", "incomum": "#00e676", "raro": "#00e5ff", "lendário": "#ff9100",
+    "comum": "#e6d6c3", "incomum": "#00ff88", "raro": "#00f0ff", "lendário": "#ff9100",
 }
 
 ANIM_NONE        = ""
@@ -310,7 +414,6 @@ ANIM_HERO_DODGE  = "anim-hero-dodge"
 ANIM_HERO_BLOCK  = "anim-hero-block"
 ANIM_HERO_FURY   = "anim-hero-fury"
 ANIM_HERO_DEATH  = "anim-hero-death"
-ANIM_ENEMY_HIT   = "anim-enemy-hit"
 ANIM_ENEMY_STUN  = "anim-enemy-stun"
 ANIM_ENEMY_DEATH = "anim-enemy-death"
 
@@ -336,15 +439,12 @@ def add_overdrive(amount: int):
     ss.overdrive = min(100, ss.overdrive + int(amount * mult))
 
 def total_atk() -> int:
-    ss = st.session_state
-    return ss.weapon["atk"] + ss.bonus_atk
+    return st.session_state.weapon["atk"] + st.session_state.bonus_atk
 
 def total_def() -> int:
-    ss = st.session_state
-    return ss.armor["def"] + ss.bonus_def
+    return st.session_state.armor["def"] + st.session_state.bonus_def
 
 def roll_enemy_intent(enemy: dict) -> dict:
-    """Define a intenção do inimigo para o próximo turno (telegraphing)."""
     if enemy.get("phase2"):
         pool = [
             {"type": "heavy",  "label": "💢 GOLPE CARREGADO (1.75x) — Use Parry!", "mult": 1.75, "cls": "intent-danger"},
@@ -427,7 +527,7 @@ def render_bar(pct, kind="hp"):
     return f'<div class="bar-wrap"><div class="bar-fill-{kind}" style="width:{pct*100:.1f}%"></div></div>'
 
 def rarity_color(r):
-    return RARITY_COLORS.get(r, "#d4b896")
+    return RARITY_COLORS.get(r, "#e6d6c3")
 
 def build_stat_bars(stats: dict) -> str:
     icons = {"força": "⚔️", "agilidade": "💨", "magia": "🔮"}
@@ -458,7 +558,10 @@ def init_state():
         'inventory': [], 'state': 'menu', 'market_stock': [],
         'total_kills': 0, 'gold_earned': 0,
         'arena_anim': ANIM_NONE, 'arena_dmg_hero': None, 'arena_dmg_enemy': None,
-        'arena_dmg_kind': '', 'arena_banner': '', 'dying_enemy': None,
+        'arena_dmg_kind': '', 'arena_impact': False, 'arena_vfx': '',
+        'arena_callout': '', 'arena_cutin': None,
+        'arena_prev_hero_hp': None, 'arena_prev_enemy_hp': None,
+        'dying_enemy': None,
     }
     for k, v in defaults.items():
         if k not in st.session_state:
@@ -479,23 +582,26 @@ def start_game(role: str):
         'state': 'playing', 'floor': 1, 'kills': 0, 'kills_needed': 3,
         'inventory': [], 'market_stock': [], 'total_kills': 0, 'gold_earned': 120,
         'enemy': None, 'arena_anim': ANIM_NONE, 'arena_dmg_hero': None,
-        'arena_dmg_enemy': None, 'arena_dmg_kind': '', 'arena_banner': '', 'dying_enemy': None,
-        'log': [{"t": time.strftime('%H:%M'), "msg": f"⚔️ {role} entra no castelo maldito...", "kind": "level"}],
+        'arena_dmg_enemy': None, 'arena_dmg_kind': '', 'arena_impact': False,
+        'arena_vfx': '', 'arena_callout': '', 'arena_cutin': None,
+        'arena_prev_hero_hp': None, 'arena_prev_enemy_hp': None, 'dying_enemy': None,
+        'log': [{"t": time.strftime('%H:%M'), "msg": f"⚔️ {role} entra no Castelo das Sombras...", "kind": "level"}],
     })
     st.rerun()
 
 
 # ============================================================
-# MOTOR DE COMBATE TÁTICO (V2.0)
+# MOTOR DE COMBATE TÁTICO (COM TRIGGERS DE VFX ANIME)
 # ============================================================
 def _apply_posture_damage(en: dict, amount: int) -> bool:
-    """Reduz postura inimiga. Retorna True se quebrou a postura (Stagger)."""
     if amount <= 0 or en.get("stunned"):
         return False
     en["posture"] = max(0, en["posture"] - amount)
     if en["posture"] == 0:
         en["stunned"] = True
         en["status"]["vulnerable"] = 2
+        st.session_state.arena_impact = True
+        st.session_state.arena_callout = "BREAK!!"
         log(f"💥 QUEBRA DE POSTURA! {en['name']} está ATORDOADO e VULNERÁVEL (+40% dano)!", "ult")
         return True
     return False
@@ -506,7 +612,8 @@ def _check_boss_phase2(en: dict):
         en["atk"] = int(en["atk"] * 1.25)
         en["posture"] = en["max_posture"]
         en["status"]["bleed"] = max(0, en["status"]["bleed"] - 1)
-        st.session_state.arena_banner = "⚠️ FASE 2: DESPERTAR DO CHEFE!"
+        st.session_state.arena_impact = True
+        st.session_state.arena_cutin = ("FASE 2: DESPERTAR!", "狂気 · AURA LIBERADA", "#ff1e42")
         log(f"🔥 {en['name']} entrou em FASE 2! Ataque aumentado e aura enfurecida!", "crit")
 
 def _handle_enemy_death(en: dict, total_dmg: int, dmg_kind: str):
@@ -532,6 +639,8 @@ def _handle_enemy_death(en: dict, total_dmg: int, dmg_kind: str):
         log(f"🎁 Item largado: {dropped['name']}!", "loot")
 
     ss.arena_anim      = ANIM_ENEMY_DEATH
+    ss.arena_impact    = True
+    ss.arena_callout   = "FINISH!!"
     ss.arena_dmg_enemy = total_dmg if total_dmg > 0 else None
     ss.arena_dmg_kind  = dmg_kind
     ss.arena_dmg_hero  = None
@@ -555,41 +664,44 @@ def _calc_hero_damage(base_dmg: float, en: dict, force_crit: bool = False) -> tu
     ss = st.session_state
     dmg = base_dmg
 
-    # Fúria do Berserker (<25% HP)
     if ss.hero_class == "Berserker" and (ss.hp / ss.max_hp) < 0.25:
         dmg *= 1.85
         log("🔥 FÚRIA BERSERKER ativa (+85% dano)!", "crit")
 
-    # Relíquia Lâmina Sedenta
     if has_relic("lamina_sedenta"):
         dmg *= 1.30
 
-    # Vulnerável (Quebra de Postura)
     if en["status"]["vulnerable"] > 0:
-        vuln_mult = 1.65 if has_relic("quebrador") else 1.40
-        dmg *= vuln_mult
+        dmg *= (1.65 if has_relic("quebrador") else 1.40)
 
-    # Escudo do Inimigo
     if en["status"]["shield"] > 0:
         dmg *= 0.65
 
-    # Crítico
     crit_chance = 0.10 + (0.20 if has_relic("olho_carmesim") else 0.0)
     is_crit = force_crit or ss.hero_status.get("next_crit", False) or (random.random() < crit_chance)
     if ss.hero_status.get("next_crit"):
         ss.hero_status["next_crit"] = False
     if is_crit:
         dmg *= 1.6
+        ss.arena_impact = True
+        if not ss.arena_callout:
+            ss.arena_callout = "CRIT!!"
         log("💥 ACERTO CRÍTICO!", "crit")
 
     return max(1, int(dmg)), is_crit
 
 def execute_turn(action: str):
-    """action: 'attack' | 'skill' | 'defend' | 'ultimate'"""
     ss = st.session_state
     en = ss.enemy
     if not en:
         return
+
+    ss.arena_prev_hero_hp  = ss.hp
+    ss.arena_prev_enemy_hp = en["hp"]
+    ss.arena_impact  = False
+    ss.arena_vfx     = ""
+    ss.arena_callout = ""
+    ss.arena_cutin   = None
 
     c = CLASSES[ss.hero_class]
     base_atk = total_atk()
@@ -600,7 +712,6 @@ def execute_turn(action: str):
     hero_anim = ANIM_HERO_ATTACK
     defending = False
     turn_dmg_reduction = 0.0
-    ss.arena_banner = ""
 
     # ── 1. AÇÃO DO JOGADOR ──
     if action == "attack":
@@ -609,9 +720,9 @@ def execute_turn(action: str):
         en["hp"] -= dealt_dmg
         add_overdrive(22)
         ss.mana = min(ss.max_mana, ss.mana + 10)
+        ss.arena_vfx = "slash"
         if has_relic("lamina_sedenta"):
-            cost_hp = max(1, int(ss.max_hp * 0.04))
-            ss.hp = max(1, ss.hp - cost_hp)
+            ss.hp = max(1, ss.hp - max(1, int(ss.max_hp * 0.04)))
 
         log(f"⚔️ Ataque causou {dealt_dmg} de dano em {en['name']}.", "crit" if is_crit else "")
         _apply_posture_damage(en, 1)
@@ -623,6 +734,7 @@ def execute_turn(action: str):
 
         if ss.hero_class == "Assassino" and random.random() < 0.20 and not en["stunned"]:
             en["stunned"] = True
+            ss.arena_callout = "STUN!!"
             log("⚡ Golpe preciso atordoou o inimigo!", "crit")
             hero_anim = ANIM_ENEMY_STUN
 
@@ -638,6 +750,7 @@ def execute_turn(action: str):
 
         casts = 2 if (has_relic("eco_arcano") and random.random() < 0.30) else 1
         if casts == 2:
+            ss.arena_callout = "DOUBLE!!"
             log("🔮 ECO ARCANO! Técnica ativada DUAS vezes!", "ult")
 
         posture_bonus = 1 if has_relic("quebrador") else 0
@@ -652,6 +765,7 @@ def execute_turn(action: str):
                 turn_dmg_reduction = 0.30
                 _apply_posture_damage(en, 2 + posture_bonus)
                 hero_anim = ANIM_HERO_BLOCK
+                ss.arena_vfx = "slash"
                 log(f"🛡️ Golpe Escudado causou {d} de dano e abalou a guarda!", "magic")
 
             elif ss.hero_class == "Mago":
@@ -664,6 +778,7 @@ def execute_turn(action: str):
                 _apply_posture_damage(en, 1 + posture_bonus)
                 hero_anim = ANIM_HERO_MAGIC
                 dmg_kind = "dmg-magic"
+                ss.arena_vfx = "magic"
                 log(f"🔥 Chama Arcana causou {d} de dano mágico + Queimadura!", "magic")
 
             elif ss.hero_class == "Berserker":
@@ -676,6 +791,7 @@ def execute_turn(action: str):
                 _apply_posture_damage(en, 1 + posture_bonus)
                 add_overdrive(15)
                 hero_anim = ANIM_HERO_FURY
+                ss.arena_vfx = "slash"
                 log(f"🩸 Corte Sangrento (-{hp_cost} HP) causou {d} de dano + Sangramento!", "crit")
 
             elif ss.hero_class == "Assassino":
@@ -686,6 +802,7 @@ def execute_turn(action: str):
                 en["status"]["poison"] += 3
                 _apply_posture_damage(en, 1 + posture_bonus)
                 hero_anim = ANIM_HERO_ATTACK
+                ss.arena_vfx = "slash"
                 log(f"☠️ Lâmina Sombria causou {d} de dano + Veneno!", "magic")
         add_overdrive(20)
 
@@ -702,7 +819,9 @@ def execute_turn(action: str):
             st.warning("Barra de Despertar ainda não atingiu 100%!")
             return
         ss.overdrive = 0
-        ss.arena_banner = f"⚡ DESPERTAR: {c['ult_name'].upper()}!"
+        ss.arena_impact = True
+        ss.arena_vfx = "ult"
+        ss.arena_cutin = (c["ult_name"].upper(), f"{c['ult_jp']} · DESPERTAR {ss.hero_class.upper()}", c["color"])
 
         if ss.hero_class == "Guerreiro":
             raw = base_atk * 1.9 + 25
@@ -742,8 +861,7 @@ def execute_turn(action: str):
             total_u = 0
             for _ in range(3):
                 d, _ = _calc_hero_damage(base_atk * 0.95 + 8, en)
-                en["hp"] -= d
-                total_u += d
+                en["hp"] -= d; total_u += d
             dealt_dmg = total_u
             en["status"]["bleed"] += 3
             en["stunned"] = True
@@ -761,18 +879,15 @@ def execute_turn(action: str):
     dot_total = 0
     if en["status"]["bleed"] > 0:
         b_dmg = max(5, int(en["max_hp"] * 0.06))
-        en["hp"] -= b_dmg; dot_total += b_dmg
-        en["status"]["bleed"] -= 1
+        en["hp"] -= b_dmg; dot_total += b_dmg; en["status"]["bleed"] -= 1
         log(f"🩸 Sangramento causou {b_dmg} de dano em {en['name']}.", "crit")
     if en["status"]["burn"] > 0:
         f_dmg = max(6, int(base_atk * 0.35))
-        en["hp"] -= f_dmg; dot_total += f_dmg
-        en["status"]["burn"] -= 1
+        en["hp"] -= f_dmg; dot_total += f_dmg; en["status"]["burn"] -= 1
         log(f"🔥 Queimadura causou {f_dmg} de dano (ATK inimigo reduzido).", "magic")
     if en["status"]["poison"] > 0:
         p_dmg = 6 + en["status"]["poison"] * 4
-        en["hp"] -= p_dmg; dot_total += p_dmg
-        en["status"]["poison"] -= 1
+        en["hp"] -= p_dmg; dot_total += p_dmg; en["status"]["poison"] -= 1
         log(f"☠️ Veneno causou {p_dmg} de dano em {en['name']}.", "level")
 
     _check_boss_phase2(en)
@@ -795,13 +910,15 @@ def execute_turn(action: str):
             en["status"]["shield"] = 2
             log(f"🛡️ {en['name']} assumiu postura defensiva!", "")
 
-        # Parry perfeito contra Golpe Carregado
         if defending and intent["type"] == "heavy":
             counter = int(base_atk * 1.15)
             en["hp"] -= counter
             dealt_dmg += counter
             add_overdrive(25)
-            ss.arena_banner = "⚡ PARRY PERFEITO!"
+            ss.arena_impact = True
+            ss.arena_vfx = "parry"
+            ss.arena_callout = "PARRY!!"
+            ss.arena_cutin = ("PARRY PERFEITO!", "見切り · CONTRA-ATAQUE", "#f5c542")
             _apply_posture_damage(en, 2)
             if has_relic("instinto_sombrio"):
                 ss.hero_status["next_crit"] = True
@@ -820,6 +937,9 @@ def execute_turn(action: str):
             counter = int(en["atk"] * 1.8)
             en["hp"] -= counter
             dealt_dmg += counter
+            ss.arena_impact = True
+            ss.arena_vfx = "parry"
+            ss.arena_callout = "COUNTER!!"
             final_anim = ANIM_HERO_BLOCK
             log(f"🛡️ Bastião Absoluto anulou o golpe e devolveu {counter} de dano!", "ult")
             if en["hp"] <= 0:
@@ -830,6 +950,7 @@ def execute_turn(action: str):
             dodge_chance = (0.28 if ss.hero_class == "Assassino" else 0.0) + (0.12 if has_relic("instinto_sombrio") else 0.0)
             if not defending and random.random() < dodge_chance:
                 log("💨 Você esquivou do ataque inimigo!", "level")
+                ss.arena_callout = "DODGE!"
                 add_overdrive(15)
                 if has_relic("instinto_sombrio"):
                     ss.hero_status["next_crit"] = True
@@ -841,6 +962,7 @@ def execute_turn(action: str):
                 block_bonus = 0
                 if ss.hero_class == "Guerreiro" and random.random() < 0.20:
                     block_bonus = int(raw_e * 0.35)
+                    ss.arena_callout = "BLOCK!"
                     log("🛡️ Bloqueio passivo do Guerreiro!", "")
                     final_anim = ANIM_HERO_BLOCK
                 elif not defending:
@@ -850,7 +972,7 @@ def execute_turn(action: str):
                 ss.hp -= mitigated
                 enemy_dmg_taken_by_hero = mitigated
                 add_overdrive(12)
-                log(f"👹 {en['name']} usou {intent['label'].split(' ')[1]} e causou {mitigated} de dano!", "crit")
+                log(f"👹 {en['name']} causou {mitigated} de dano!", "crit")
 
                 if intent["type"] == "bleed" and not defending:
                     ss.hero_status["bleed"] = 2
@@ -863,10 +985,8 @@ def execute_turn(action: str):
         ss.hero_status["bleed"] -= 1
         log(f"🩸 Sangramento tirou {hb} HP de você.", "crit")
 
-    if en["status"]["vulnerable"] > 0:
-        en["status"]["vulnerable"] -= 1
-    if en["status"]["shield"] > 0:
-        en["status"]["shield"] -= 1
+    if en["status"]["vulnerable"] > 0: en["status"]["vulnerable"] -= 1
+    if en["status"]["shield"] > 0:     en["status"]["shield"] -= 1
     en["intent"] = roll_enemy_intent(en)
 
     ss.arena_anim      = final_anim
@@ -877,296 +997,715 @@ def execute_turn(action: str):
     if ss.hp <= 0:
         ss.hp = 0
         ss.arena_anim = ANIM_HERO_DEATH
+        ss.arena_impact = True
         ss.state = 'player_dead'
 
     st.rerun()
 
 
 # ============================================================
-# SPRITES PIXEL-ART EM CSS BOX-SHADOW (MANTIDOS DA V1)
+# SPRITES ANIME CEL-SHADED EM SVG VETORIAL (100% CÓDIGO)
 # ============================================================
-def _px_to_shadow(pixels, scale=3):
-    return ", ".join(f"{c*scale}px {r*scale}px 0 {col}" for c, r, col in pixels)
+HERO_SVGS = {
+    "Guerreiro": """
+    <svg viewBox="0 0 120 130" class="char-svg">
+      <!-- Capa carmesim esvoaçante -->
+      <path d="M44,44 L14,96 L36,92 L32,114 L64,98 Z" fill="#8b0018" stroke="#050408" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M42,48 L22,88 L42,84 Z" fill="#c90f2e"/>
+      <!-- Espada Larga nas costas/mão -->
+      <polygon points="78,76 113,12 117,16 86,82" fill="#dce6f2" stroke="#050408" stroke-width="3" stroke-linejoin="round"/>
+      <polygon points="82,78 113,14 106,36 80,74" fill="#ffffff"/>
+      <rect x="70" y="74" width="22" height="6" rx="2" transform="rotate(-30 81 77)" fill="#f5c542" stroke="#050408" stroke-width="2.5"/>
+      <!-- Pernas -->
+      <path d="M44,86 L36,120 L50,120 L55,94 Z" fill="#3a4259" stroke="#050408" stroke-width="3"/>
+      <path d="M62,86 L72,120 L84,120 L72,88 Z" fill="#2b3145" stroke="#050408" stroke-width="3"/>
+      <!-- Peitoral cel-shaded -->
+      <path d="M36,44 L78,44 L74,88 L42,88 Z" fill="#4f5b78" stroke="#050408" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M58,44 L78,44 L74,88 L58,88 Z" fill="#31394f"/>
+      <path d="M44,54 L70,54 L57,74 Z" fill="#f5c542" stroke="#050408" stroke-width="2.2"/>
+      <!-- Ombreiras -->
+      <path d="M26,46 L46,38 L44,58 L28,58 Z" fill="#6d7c9e" stroke="#050408" stroke-width="3"/>
+      <path d="M72,38 L92,46 L88,58 L72,58 Z" fill="#434d69" stroke="#050408" stroke-width="3"/>
+      <!-- Elmo sombrio + chifres + visor dourado -->
+      <path d="M42,20 L30,6 L48,16 Z" fill="#f5c542" stroke="#050408" stroke-width="2.6"/>
+      <path d="M74,20 L86,6 L68,16 Z" fill="#d4a017" stroke="#050408" stroke-width="2.6"/>
+      <path d="M42,18 C42,8 74,8 74,18 L76,42 L58,48 L40,42 Z" fill="#525f7d" stroke="#050408" stroke-width="3.2"/>
+      <path d="M58,10 C68,10 74,14 74,18 L76,42 L58,48 Z" fill="#333c52"/>
+      <polygon points="45,28 71,28 67,35 49,35" fill="#050408"/>
+      <rect x="49" y="30" width="8" height="3" fill="#ffe484"/>
+      <rect x="60" y="30" width="8" height="3" fill="#ffe484"/>
+    </svg>""",
 
-WARRIOR_PX = [
-    (6,1,"#a0a0c0"),(7,1,"#c0c0e0"),(8,1,"#c0c0e0"),(9,1,"#a0a0c0"),
-    (5,2,"#8080a0"),(6,2,"#c0c0e0"),(7,2,"#e0e0ff"),(8,2,"#e0e0ff"),(9,2,"#c0c0e0"),(10,2,"#8080a0"),
-    (5,3,"#8080a0"),(6,3,"#c9a84c"),(7,3,"#f0d080"),(8,3,"#f0d080"),(9,3,"#c9a84c"),(10,3,"#8080a0"),
-    (6,4,"#a0a0c0"),(7,4,"#d4b896"),(8,4,"#d4b896"),(9,4,"#a0a0c0"),
-    (5,5,"#6060a0"),(6,5,"#8080c0"),(7,5,"#a0a0e0"),(8,5,"#a0a0e0"),(9,5,"#8080c0"),(10,5,"#6060a0"),
-    (4,6,"#404080"),(5,6,"#6060a0"),(6,6,"#c9a84c"),(7,6,"#8080c0"),(8,6,"#8080c0"),(9,6,"#c9a84c"),(10,6,"#6060a0"),(11,6,"#404080"),
-    (4,7,"#404080"),(5,7,"#6060a0"),(6,7,"#8080c0"),(7,7,"#a0a0e0"),(8,7,"#a0a0e0"),(9,7,"#8080c0"),(10,7,"#6060a0"),(11,7,"#404080"),
-    (5,8,"#303070"),(6,8,"#6060a0"),(7,8,"#8080c0"),(8,8,"#8080c0"),(9,8,"#6060a0"),(10,8,"#303070"),
-    (11,3,"#e0e0e0"),(12,2,"#f0f0f0"),(13,1,"#ffffff"),(11,4,"#c0c0c0"),(10,4,"#c9a84c"),(11,5,"#c9a84c"),
-    (5,9,"#303070"),(6,9,"#505090"),(7,9,"#303070"),(8,9,"#303070"),(9,9,"#505090"),(10,9,"#303070"),
-    (5,10,"#202060"),(6,10,"#404080"),(7,10,"#202060"),(8,10,"#202060"),(9,10,"#404080"),(10,10,"#202060"),
-    (5,11,"#181850"),(6,11,"#303070"),(9,11,"#303070"),(10,11,"#181850"),
-    (5,12,"#101040"),(6,12,"#202060"),(9,12,"#202060"),(10,12,"#101040"),
-]
-MAGE_PX = [
-    (7,1,"#4a0080"),(8,1,"#c9a84c"),(6,2,"#6000a0"),(7,2,"#8000d0"),(8,2,"#8000d0"),(9,2,"#6000a0"),
-    (5,3,"#5000a0"),(6,3,"#7000c0"),(7,3,"#9000f0"),(8,3,"#9000f0"),(9,3,"#7000c0"),(10,3,"#5000a0"),
-    (6,4,"#d4b896"),(7,4,"#e8cca8"),(8,4,"#e8cca8"),(9,4,"#d4b896"),
-    (6,5,"#d4b896"),(7,5,"#20a0ff"),(8,5,"#20a0ff"),(9,5,"#d4b896"),
-    (6,6,"#c4a886"),(7,6,"#d4b896"),(8,6,"#d4b896"),(9,6,"#c4a886"),
-    (5,7,"#3000a0"),(6,7,"#5000c0"),(7,7,"#6000e0"),(8,7,"#6000e0"),(9,7,"#5000c0"),(10,7,"#3000a0"),
-    (4,8,"#2000a0"),(5,8,"#4000c0"),(6,8,"#00e5ff"),(7,8,"#5000d0"),(8,8,"#5000d0"),(9,8,"#00e5ff"),(10,8,"#4000c0"),(11,8,"#2000a0"),
-    (4,9,"#2000a0"),(5,9,"#4000c0"),(6,9,"#5000d0"),(7,9,"#6000e0"),(8,9,"#6000e0"),(9,9,"#5000d0"),(10,9,"#4000c0"),(11,9,"#2000a0"),
-    (5,10,"#3000a0"),(6,10,"#4000c0"),(7,10,"#5000d0"),(8,10,"#5000d0"),(9,10,"#4000c0"),(10,10,"#3000a0"),
-    (12,5,"#00e5ff"),(13,4,"#80f0ff"),(12,4,"#00e5ff"),(13,3,"#ffffff"),(12,3,"#80f0ff"),
-    (11,6,"#4000c0"),(12,6,"#6000e0"),(11,7,"#3000a0"),
-    (6,11,"#3000a0"),(7,11,"#2000a0"),(8,11,"#2000a0"),(9,11,"#3000a0"),(6,12,"#2000a0"),(9,12,"#2000a0"),
-]
-BERSERK_PX = [
-    (4,1,"#8b0000"),(5,1,"#a00000"),(8,1,"#a00000"),(9,1,"#8b0000"),(11,1,"#8b0000"),
-    (5,2,"#c00000"),(6,2,"#8b0000"),(7,2,"#8b0000"),(8,2,"#8b0000"),(9,2,"#c00000"),(10,2,"#8b0000"),
-    (5,3,"#d4b896"),(6,3,"#d4b896"),(7,3,"#e8cca8"),(8,3,"#e8cca8"),(9,3,"#d4b896"),(10,3,"#d4b896"),
-    (5,4,"#d4b896"),(6,4,"#ff4040"),(7,4,"#d4b896"),(8,4,"#d4b896"),(9,4,"#ff4040"),(10,4,"#d4b896"),
-    (5,5,"#c4a886"),(6,5,"#d4b896"),(7,5,"#8b0000"),(8,5,"#8b0000"),(9,5,"#d4b896"),(10,5,"#c4a886"),
-    (4,6,"#6b3a2a"),(5,6,"#8b4a3a"),(6,6,"#a05a4a"),(7,6,"#b06a5a"),(8,6,"#b06a5a"),(9,6,"#a05a4a"),(10,6,"#8b4a3a"),(11,6,"#6b3a2a"),
-    (3,7,"#5b2a1a"),(4,7,"#7b3a2a"),(5,7,"#ff6a00"),(6,7,"#8b4a3a"),(7,7,"#a05a4a"),(8,7,"#a05a4a"),(9,7,"#8b4a3a"),(10,7,"#ff6a00"),(11,7,"#7b3a2a"),(12,7,"#5b2a1a"),
-    (3,8,"#4b1a0a"),(4,8,"#6b2a1a"),(5,8,"#8b3a2a"),(6,8,"#a04a3a"),(7,8,"#b05a4a"),(8,8,"#b05a4a"),(9,8,"#a04a3a"),(10,8,"#8b3a2a"),(11,8,"#6b2a1a"),(12,8,"#4b1a0a"),
-    (13,5,"#808080"),(14,4,"#a0a0a0"),(14,5,"#c0c0c0"),(14,6,"#a0a0a0"),(13,6,"#808080"),(12,6,"#c9a84c"),(12,7,"#c9a84c"),(12,8,"#c9a84c"),
-    (5,9,"#5b2a1a"),(6,9,"#6b3a2a"),(7,9,"#4b1a0a"),(8,9,"#4b1a0a"),(9,9,"#6b3a2a"),(10,9,"#5b2a1a"),
-    (5,10,"#4b1a0a"),(6,10,"#5b2a1a"),(9,10,"#5b2a1a"),(10,10,"#4b1a0a"),(5,11,"#3b0a00"),(6,11,"#4b1a0a"),(9,11,"#4b1a0a"),(10,11,"#3b0a00"),
-]
-ASSASSIN_PX = [
-    (6,1,"#1a1a2e"),(7,1,"#2a2a3e"),(8,1,"#2a2a3e"),(9,1,"#1a1a2e"),
-    (5,2,"#1a1a2e"),(6,2,"#2a2a3e"),(7,2,"#3a3a4e"),(8,2,"#3a3a4e"),(9,2,"#2a2a3e"),(10,2,"#1a1a2e"),
-    (5,3,"#1a1a2e"),(6,3,"#2a2a3e"),(7,3,"#d4b896"),(8,3,"#d4b896"),(9,3,"#2a2a3e"),(10,3,"#1a1a2e"),
-    (5,4,"#1a1a2e"),(6,4,"#d4b896"),(7,4,"#ff3333"),(8,4,"#ff3333"),(9,4,"#d4b896"),(10,4,"#1a1a2e"),
-    (5,5,"#1a1a2e"),(6,5,"#2a2a3e"),(7,5,"#d4b896"),(8,5,"#d4b896"),(9,5,"#2a2a3e"),(10,5,"#1a1a2e"),
-    (5,6,"#0a0a1a"),(6,6,"#1a1a2e"),(7,6,"#2a2a3e"),(8,6,"#2a2a3e"),(9,6,"#1a1a2e"),(10,6,"#0a0a1a"),
-    (4,7,"#0a0a1a"),(5,7,"#1a1a2e"),(6,7,"#c9a84c"),(7,7,"#2a2a3e"),(8,7,"#2a2a3e"),(9,7,"#c9a84c"),(10,7,"#1a1a2e"),(11,7,"#0a0a1a"),
-    (4,8,"#0a0a1a"),(5,8,"#1a1a2e"),(6,8,"#2a2a3e"),(7,8,"#3a3a4e"),(8,8,"#3a3a4e"),(9,8,"#2a2a3e"),(10,8,"#1a1a2e"),(11,8,"#0a0a1a"),
-    (11,5,"#c0c0c0"),(12,4,"#e0e0e0"),(13,3,"#ffffff"),(3,5,"#c0c0c0"),(2,4,"#e0e0e0"),(1,3,"#ffffff"),
-    (5,9,"#0a0a1a"),(6,9,"#1a1a2e"),(7,9,"#0a0a1a"),(8,9,"#0a0a1a"),(9,9,"#1a1a2e"),(10,9,"#0a0a1a"),
-    (5,10,"#0a0a1a"),(6,10,"#1a1a2e"),(9,10,"#1a1a2e"),(10,10,"#0a0a1a"),(5,11,"#050510"),(6,11,"#0a0a1a"),(9,11,"#0a0a1a"),(10,11,"#050510"),
-]
-SKELETON_PX = [
-    (7,1,"#e8e8e8"),(8,1,"#e8e8e8"),(6,2,"#d0d0d0"),(7,2,"#f0f0f0"),(8,2,"#f0f0f0"),(9,2,"#d0d0d0"),
-    (6,3,"#d0d0d0"),(7,3,"#202020"),(8,3,"#202020"),(9,3,"#d0d0d0"),(6,4,"#c0c0c0"),(7,4,"#f0f0f0"),(8,4,"#f0f0f0"),(9,4,"#c0c0c0"),
-    (6,5,"#d0d0d0"),(7,5,"#b0b0b0"),(8,5,"#b0b0b0"),(9,5,"#d0d0d0"),(5,6,"#c0c0c0"),(7,6,"#e0e0e0"),(8,6,"#e0e0e0"),(10,6,"#c0c0c0"),
-    (5,7,"#b0b0b0"),(6,7,"#c0c0c0"),(7,7,"#d0d0d0"),(8,7,"#d0d0d0"),(9,7,"#c0c0c0"),(10,7,"#b0b0b0"),
-    (5,8,"#c0c0c0"),(7,8,"#e0e0e0"),(8,8,"#e0e0e0"),(10,8,"#c0c0c0"),(5,9,"#b0b0b0"),(6,9,"#c0c0c0"),(9,9,"#c0c0c0"),(10,9,"#b0b0b0"),
-    (6,10,"#c0c0c0"),(7,10,"#a0a0a0"),(8,10,"#a0a0a0"),(9,10,"#c0c0c0"),(6,11,"#b0b0b0"),(7,11,"#909090"),(8,11,"#909090"),(9,11,"#b0b0b0"),
-    (6,12,"#808080"),(9,12,"#808080"),(11,4,"#d0d0d0"),(12,3,"#e8e8e8"),(13,2,"#ffffff"),(10,5,"#a0a0a0"),(11,5,"#b0b0b0"),
-]
-MONSTER_PX = [
-    (5,1,"#8b0000"),(4,1,"#a00000"),(10,1,"#8b0000"),(11,1,"#a00000"),
-    (5,2,"#2d5a1b"),(6,2,"#3d7a2b"),(7,2,"#4d8a3b"),(8,2,"#4d8a3b"),(9,2,"#3d7a2b"),(10,2,"#2d5a1b"),
-    (4,3,"#2d5a1b"),(5,3,"#3d7a2b"),(6,3,"#ff4040"),(7,3,"#4d8a3b"),(8,3,"#4d8a3b"),(9,3,"#ff4040"),(10,3,"#3d7a2b"),(11,3,"#2d5a1b"),
-    (4,4,"#2d5a1b"),(5,4,"#3d7a2b"),(6,4,"#4d8a3b"),(7,4,"#ff8800"),(8,4,"#ff8800"),(9,4,"#4d8a3b"),(10,4,"#3d7a2b"),(11,4,"#2d5a1b"),
-    (4,5,"#1d4a0b"),(5,5,"#2d5a1b"),(6,5,"#ffffff"),(7,5,"#3d7a2b"),(8,5,"#3d7a2b"),(9,5,"#ffffff"),(10,5,"#2d5a1b"),(11,5,"#1d4a0b"),
-    (4,6,"#1d4a0b"),(5,6,"#2d5a1b"),(6,6,"#3d7a2b"),(7,6,"#4d8a3b"),(8,6,"#4d8a3b"),(9,6,"#3d7a2b"),(10,6,"#2d5a1b"),(11,6,"#1d4a0b"),
-    (3,7,"#1a3a08"),(4,7,"#2d5a1b"),(5,7,"#c0392b"),(6,7,"#3d7a2b"),(7,7,"#4d8a3b"),(8,7,"#4d8a3b"),(9,7,"#3d7a2b"),(10,7,"#c0392b"),(11,7,"#2d5a1b"),(12,7,"#1a3a08"),
-    (3,8,"#1a3a08"),(4,8,"#2d5a1b"),(5,8,"#3d7a2b"),(6,8,"#4d8a3b"),(7,8,"#5d9a4b"),(8,8,"#5d9a4b"),(9,8,"#4d8a3b"),(10,8,"#3d7a2b"),(11,8,"#2d5a1b"),(12,8,"#1a3a08"),
-    (3,9,"#8b0000"),(2,10,"#a00000"),(3,10,"#8b0000"),(12,9,"#8b0000"),(13,10,"#a00000"),(12,10,"#8b0000"),
-    (5,9,"#1d4a0b"),(6,9,"#2d5a1b"),(7,9,"#1d4a0b"),(8,9,"#1d4a0b"),(9,9,"#2d5a1b"),(10,9,"#1d4a0b"),
-    (5,10,"#1a3a08"),(6,10,"#2d5a1b"),(9,10,"#2d5a1b"),(10,10,"#1a3a08"),(5,11,"#101808"),(6,11,"#1a3a08"),(9,11,"#1a3a08"),(10,11,"#101808"),
-]
-DRAGON_PX = [
-    (1,3,"#8b0000"),(2,2,"#a00000"),(2,3,"#8b0000"),(3,2,"#c00000"),(3,3,"#a00000"),(1,4,"#700000"),(2,4,"#8b0000"),(3,4,"#8b0000"),
-    (13,3,"#8b0000"),(12,2,"#a00000"),(12,3,"#8b0000"),(11,2,"#c00000"),(11,3,"#a00000"),(13,4,"#700000"),(12,4,"#8b0000"),(11,4,"#8b0000"),
-    (5,2,"#c0392b"),(6,2,"#e74c3c"),(7,2,"#ff5555"),(8,2,"#ff5555"),(9,2,"#e74c3c"),(10,2,"#c0392b"),
-    (5,3,"#e74c3c"),(6,3,"#ff8800"),(7,3,"#e74c3c"),(8,3,"#e74c3c"),(9,3,"#ff8800"),(10,3,"#e74c3c"),
-    (4,4,"#c0392b"),(5,4,"#e74c3c"),(6,4,"#ff8800"),(7,4,"#ffcc00"),(8,4,"#ffcc00"),(9,4,"#ff8800"),(10,4,"#e74c3c"),(11,4,"#c0392b"),
-    (4,5,"#ff8800"),(3,5,"#ffcc00"),(2,5,"#ff4400"),(1,5,"#ff8800"),(3,6,"#ffcc00"),(2,6,"#ff8800"),
-    (5,5,"#c0392b"),(6,5,"#e74c3c"),(7,5,"#ff5555"),(8,5,"#ff5555"),(9,5,"#e74c3c"),(10,5,"#c0392b"),
-    (5,6,"#a0392b"),(6,6,"#c0392b"),(7,6,"#e74c3c"),(8,6,"#e74c3c"),(9,6,"#c0392b"),(10,6,"#a0392b"),
-    (5,7,"#a0392b"),(6,7,"#c0392b"),(7,7,"#ffcc00"),(8,7,"#ffcc00"),(9,7,"#c0392b"),(10,7,"#a0392b"),
-    (10,8,"#8b0000"),(11,8,"#a00000"),(12,9,"#8b0000"),(13,10,"#700000"),
-    (5,8,"#8b2a1a"),(6,8,"#a0392b"),(9,8,"#a0392b"),(10,8,"#8b2a1a"),(5,9,"#701a0a"),(6,9,"#8b2a1a"),(9,9,"#8b2a1a"),(10,9,"#701a0a"),
-]
-GHOST_PX = [
-    (7,1,"#aaaaee"),(8,1,"#aaaaee"),(6,2,"#bbbbff"),(7,2,"#ccccff"),(8,2,"#ccccff"),(9,2,"#bbbbff"),
-    (5,3,"#aaaaee"),(6,3,"#00e5ff"),(7,3,"#ccccff"),(8,3,"#ccccff"),(9,3,"#00e5ff"),(10,3,"#aaaaee"),
-    (5,4,"#aaaaee"),(6,4,"#bbbbff"),(7,4,"#ddddff"),(8,4,"#ddddff"),(9,4,"#bbbbff"),(10,4,"#aaaaee"),
-    (5,5,"#9999dd"),(6,5,"#aaaaee"),(7,5,"#bbbbff"),(8,5,"#bbbbff"),(9,5,"#aaaaee"),(10,5,"#9999dd"),
-    (5,6,"#9999dd"),(6,6,"#aaaaee"),(7,6,"#bbbbff"),(8,6,"#bbbbff"),(9,6,"#aaaaee"),(10,6,"#9999dd"),
-    (5,7,"#8888cc"),(6,7,"#9999dd"),(7,7,"#aaaaee"),(8,7,"#aaaaee"),(9,7,"#9999dd"),(10,7,"#8888cc"),
-    (5,8,"#7777bb"),(6,8,"#8888cc"),(7,8,"#7777bb"),(8,8,"#7777bb"),(9,8,"#8888cc"),(10,8,"#7777bb"),
-    (5,9,"#6666aa"),(7,9,"#5555aa"),(8,9,"#5555aa"),(10,9,"#6666aa"),(6,10,"#5555aa"),(9,10,"#5555aa"),
-]
+    "Mago": """
+    <svg viewBox="0 0 120 130" class="char-svg">
+      <!-- Círculo rúnico atrás -->
+      <circle cx="94" cy="34" r="17" fill="none" stroke="#00f0ff" stroke-width="2" stroke-dasharray="5 3" opacity="0.85"/>
+      <!-- Cajado arcano -->
+      <line x1="92" y1="36" x2="82" y2="120" stroke="#3a1c5a" stroke-width="6" stroke-linecap="round"/>
+      <line x1="92" y1="36" x2="82" y2="120" stroke="#050408" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="94" cy="34" r="9" fill="#00f0ff" stroke="#050408" stroke-width="2.5"/>
+      <circle cx="91" cy="31" r="3" fill="#ffffff"/>
+      <!-- Manto esvoaçante -->
+      <path d="M36,46 L22,120 L84,120 L74,46 Z" fill="#2a114d" stroke="#050408" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M54,46 L84,120 L56,120 Z" fill="#180830"/>
+      <!-- Detalhes neon no manto -->
+      <path d="M52,52 L44,116 M58,52 L66,116" stroke="#00f0ff" stroke-width="2.4"/>
+      <path d="M34,54 L76,54 L66,72 L44,72 Z" fill="#4c1d85" stroke="#050408" stroke-width="2.8"/>
+      <!-- Capuz pontudo estilo dark anime -->
+      <path d="M24,42 L54,4 L80,44 L56,52 Z" fill="#3a1669" stroke="#050408" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M54,4 L80,44 L56,52 Z" fill="#220b42"/>
+      <!-- Rosto nas sombras + olhos ciano brilhantes -->
+      <path d="M40,26 L70,26 L66,46 L44,46 Z" fill="#050408"/>
+      <polygon points="46,34 54,36 47,39" fill="#00f0ff"/>
+      <polygon points="64,34 56,36 63,39" fill="#00f0ff"/>
+    </svg>""",
 
-def _enemy_sprite_px(enemy_name: str):
+    "Berserker": """
+    <svg viewBox="0 0 120 130" class="char-svg">
+      <!-- Machado gigante -->
+      <line x1="30" y1="86" x2="104" y2="18" stroke="#5e361c" stroke-width="7" stroke-linecap="round"/>
+      <path d="M84,12 C104,6 116,24 108,46 L86,36 Z" fill="#cfd8e3" stroke="#050408" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M98,14 C112,20 112,34 108,44 L96,38 Z" fill="#ff1e42"/>
+      <!-- Pernas -->
+      <path d="M36,86 L28,120 L46,120 L52,92 Z" fill="#36221c" stroke="#050408" stroke-width="3.2"/>
+      <path d="M60,86 L72,120 L88,120 L74,88 Z" fill="#241511" stroke="#050408" stroke-width="3.2"/>
+      <!-- Torso largo musculoso cel-shaded -->
+      <path d="M24,44 L86,44 L76,88 L36,88 Z" fill="#d99b72" stroke="#050408" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M58,44 L86,44 L76,88 L56,88 Z" fill="#ad6f4b"/>
+      <!-- Cicatriz + pele de lobo no ombro -->
+      <line x1="40" y1="54" x2="66" y2="76" stroke="#ff1e42" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M20,42 L48,38 L44,58 L18,56 Z" fill="#4f2c24" stroke="#050408" stroke-width="3"/>
+      <!-- Cabelo espetado selvagem -->
+      <path d="M36,24 L30,8 L46,16 L54,4 L64,16 L78,8 L74,24 L82,30 L72,38 L36,38 Z" fill="#18121c" stroke="#050408" stroke-width="3"/>
+      <!-- Rosto feroz + olhos carmesim -->
+      <path d="M40,22 L70,22 L68,44 L55,48 L42,44 Z" fill="#d99b72" stroke="#050408" stroke-width="3"/>
+      <polygon points="44,30 53,33 45,35" fill="#ff1e42"/>
+      <polygon points="66,30 57,33 65,35" fill="#ff1e42"/>
+      <path d="M48,40 L62,40 L59,44 L51,44 Z" fill="#fff" stroke="#050408" stroke-width="1.5"/>
+    </svg>""",
+
+    "Assassino": """
+    <svg viewBox="0 0 120 130" class="char-svg">
+      <!-- Cachecol carmesim longo ao vento -->
+      <path d="M46,42 C24,36 10,48 4,62 C18,60 28,54 44,56 Z" fill="#ff1e42" stroke="#050408" stroke-width="3"/>
+      <path d="M44,48 C22,58 14,74 8,86 C22,78 34,68 46,60 Z" fill="#a80020" stroke="#050408" stroke-width="2.8"/>
+      <!-- Adagas gêmeas -->
+      <polygon points="80,68 116,48 106,68 82,76" fill="#e6f2ff" stroke="#050408" stroke-width="2.8"/>
+      <polygon points="24,78 6,62 28,68 38,80" fill="#b8c9db" stroke="#050408" stroke-width="2.8"/>
+      <!-- Pernas postura ágil -->
+      <path d="M46,84 L32,120 L46,120 L58,92 Z" fill="#1b1829" stroke="#050408" stroke-width="3"/>
+      <path d="M62,84 L82,120 L94,120 L74,86 Z" fill="#100d1a" stroke="#050408" stroke-width="3"/>
+      <!-- Corpo esguio escuro -->
+      <path d="M42,44 L76,44 L78,86 L42,86 Z" fill="#231f36" stroke="#050408" stroke-width="3.2"/>
+      <path d="M58,44 L76,44 L78,86 L60,86 Z" fill="#141121"/>
+      <line x1="44" y1="54" x2="76" y2="74" stroke="#b84dff" stroke-width="3"/>
+      <!-- Capuz + Máscara + Olhos brilhantes -->
+      <path d="M38,24 C38,8 78,8 78,24 L76,46 L40,46 Z" fill="#1f1b30" stroke="#050408" stroke-width="3.2"/>
+      <path d="M44,24 L72,24 L70,34 L46,34 Z" fill="#050408"/>
+      <polygon points="48,28 56,30 49,32" fill="#ff1e42"/>
+      <polygon points="68,28 60,30 67,32" fill="#ff1e42"/>
+      <path d="M42,35 L74,35 L72,46 L44,46 Z" fill="#8b0018" stroke="#050408" stroke-width="2.5"/>
+    </svg>""",
+}
+
+ENEMY_SVGS = {
+    "skeleton": """
+    <svg viewBox="0 0 120 130" class="char-svg">
+      <polygon points="10,40 44,74 36,80 6,46" fill="#c7d0db" stroke="#050408" stroke-width="3"/>
+      <path d="M42,48 L78,48 L72,94 L46,94 Z" fill="#252230" stroke="#050408" stroke-width="3.2"/>
+      <path d="M48,54 L72,54 M48,64 L70,64 M50,74 L68,74" stroke="#e8e2d5" stroke-width="4" stroke-linecap="round"/>
+      <path d="M46,94 L38,122 L50,122 L56,96 Z" fill="#d4ccb8" stroke="#050408" stroke-width="2.8"/>
+      <path d="M64,94 L76,122 L86,122 L72,96 Z" fill="#b8b09c" stroke="#050408" stroke-width="2.8"/>
+      <path d="M40,20 C40,6 80,6 80,20 L76,42 L68,48 L52,48 L44,42 Z" fill="#efe9dc" stroke="#050408" stroke-width="3.2"/>
+      <path d="M60,8 C72,8 80,14 80,20 L76,42 L68,48 L60,48 Z" fill="#c9c0ae"/>
+      <polygon points="46,24 56,28 48,34" fill="#050408"/>
+      <polygon points="74,24 64,28 72,34" fill="#050408"/>
+      <circle cx="51" cy="29" r="3" fill="#00ff88"/>
+      <circle cx="69" cy="29" r="3" fill="#00ff88"/>
+    </svg>""",
+
+    "dragon": """
+    <svg viewBox="0 0 120 130" class="char-svg">
+      <!-- Asas dracônicas -->
+      <path d="M56,52 L6,14 L18,68 L44,72 Z" fill="#7a0918" stroke="#050408" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M66,52 L114,14 L104,68 L76,72 Z" fill="#52040f" stroke="#050408" stroke-width="3.2" stroke-linejoin="round"/>
+      <!-- Corpo -->
+      <path d="M42,50 L80,50 L86,108 L36,108 Z" fill="#c9182b" stroke="#050408" stroke-width="3.2"/>
+      <path d="M50,58 L72,58 L74,104 L48,104 Z" fill="#f5a623" stroke="#050408" stroke-width="2.4"/>
+      <!-- Cabeça + chifres + fogo -->
+      <path d="M44,24 L30,4 L52,18 Z" fill="#ffe484" stroke="#050408" stroke-width="2.6"/>
+      <path d="M76,24 L90,4 L68,18 Z" fill="#d49b17" stroke="#050408" stroke-width="2.6"/>
+      <path d="M36,24 L84,24 L76,52 L44,52 Z" fill="#e62236" stroke="#050408" stroke-width="3.2"/>
+      <polygon points="44,32 56,36 46,40" fill="#ffe484"/>
+      <polygon points="76,32 64,36 74,40" fill="#ffe484"/>
+      <path d="M48,46 L72,46 L66,54 L54,54 Z" fill="#ff9100" stroke="#050408" stroke-width="2"/>
+    </svg>""",
+
+    "ghost": """
+    <svg viewBox="0 0 120 130" class="char-svg">
+      <!-- Coroa flutuante -->
+      <polygon points="42,16 48,4 56,14 64,2 72,14 80,6 76,18" fill="#f5c542" stroke="#050408" stroke-width="2.6"/>
+      <!-- Manto espectral sombrio -->
+      <path d="M36,30 C36,14 84,14 84,30 L96,114 L76,100 L60,122 L44,100 L24,114 Z" fill="#2c1254" stroke="#050408" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M60,18 C76,18 84,24 84,30 L96,114 L76,100 L60,122 Z" fill="#180833"/>
+      <!-- Fissuras de energia amaldiçoada -->
+      <path d="M46,56 L60,72 L74,56" fill="none" stroke="#b84dff" stroke-width="3.2"/>
+      <path d="M40,84 L60,96 L80,84" fill="none" stroke="#00f0ff" stroke-width="2.4"/>
+      <!-- Máscara/Vazio + Olhos -->
+      <path d="M44,28 L76,28 L72,50 L48,50 Z" fill="#050408"/>
+      <polygon points="48,36 58,39 50,43" fill="#ff1e42"/>
+      <polygon points="72,36 62,39 70,43" fill="#ff1e42"/>
+    </svg>""",
+
+    "monster": """
+    <svg viewBox="0 0 120 130" class="char-svg">
+      <!-- Chifres -->
+      <path d="M40,26 C22,22 18,6 28,4 C34,12 42,16 48,20 Z" fill="#d9c6a3" stroke="#050408" stroke-width="3"/>
+      <path d="M80,26 C98,22 102,6 92,4 C86,12 78,16 72,20 Z" fill="#b39e7a" stroke="#050408" stroke-width="3"/>
+      <!-- Corpo brutal -->
+      <path d="M24,46 L96,46 L86,98 L34,98 Z" fill="#3a5230" stroke="#050408" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M60,46 L96,46 L86,98 L60,98 Z" fill="#23361c"/>
+      <path d="M36,96 L28,122 L48,122 L54,100 Z" fill="#23361c" stroke="#050408" stroke-width="3"/>
+      <path d="M66,100 L72,122 L92,122 L84,96 Z" fill="#172412" stroke="#050408" stroke-width="3"/>
+      <!-- Cabeça + presas -->
+      <path d="M36,22 L84,22 L82,52 L38,52 Z" fill="#46633a" stroke="#050408" stroke-width="3.2"/>
+      <polygon points="44,32 56,36 46,39" fill="#ff3b3b"/>
+      <polygon points="76,32 64,36 74,39" fill="#ff3b3b"/>
+      <path d="M44,44 L76,44 L72,52 L48,52 Z" fill="#050408"/>
+      <polygon points="48,44 52,51 56,44" fill="#fff"/>
+      <polygon points="64,44 68,51 72,44" fill="#fff"/>
+    </svg>""",
+}
+
+def _enemy_svg(enemy_name: str) -> str:
     n = enemy_name.lower()
-    if any(k in n for k in ("esqueleto","torto","osso")): return SKELETON_PX
-    if any(k in n for k in ("dragão","dragao","dragon")): return DRAGON_PX
-    if any(k in n for k in ("espectro","sombra","arcanista","lich","devorador","rei")): return GHOST_PX
-    return MONSTER_PX
-
-def _hero_sprite_px(hero_class: str):
-    return {"Guerreiro": WARRIOR_PX, "Mago": MAGE_PX, "Berserker": BERSERK_PX, "Assassino": ASSASSIN_PX}.get(hero_class, WARRIOR_PX)
+    if any(k in n for k in ("esqueleto", "torto", "osso", "cavaleiro")):
+        return ENEMY_SVGS["skeleton"]
+    if any(k in n for k in ("dragão", "dragao", "dragon")):
+        return ENEMY_SVGS["dragon"]
+    if any(k in n for k in ("espectro", "sombra", "arcanista", "lich", "devorador", "rei", "bruxa", "vampiro")):
+        return ENEMY_SVGS["ghost"]
+    return ENEMY_SVGS["monster"]
 
 
 # ============================================================
-# ARENA RENDERER
+# ARENA ANIME TURBINADA (SVG + IMPACT FRAMES + CUT-IN + DELAYED HP)
 # ============================================================
-def render_arena(enemy):
-    ss        = st.session_state
-    anim_cls  = ss.get('arena_anim', ANIM_NONE)
-    dmg_hero  = ss.get('arena_dmg_hero')
-    dmg_enemy = ss.get('arena_dmg_enemy')
-    dmg_kind  = ss.get('arena_dmg_kind', '')
-    banner    = ss.get('arena_banner', '')
-
-    display_enemy = enemy or ss.get('dying_enemy')
-    hero_hp_pct   = ss.hp / ss.max_hp
-    enemy_hp_pct  = (max(0, display_enemy['hp']) / display_enemy['max_hp']) if display_enemy else 0
-
-    SCALE = 3
-    hero_shadow  = _px_to_shadow(_hero_sprite_px(ss.hero_class), SCALE)
-    enemy_shadow = _px_to_shadow(_enemy_sprite_px(display_enemy['name'] if display_enemy else ""), SCALE) if display_enemy else ""
-
-    enemy_name_clean = ""
-    if display_enemy:
-        parts = display_enemy['name'].split(' ', 1)
-        enemy_name_clean = parts[1] if len(parts) > 1 else parts[0]
-
-    dmg_html = ""
-    if dmg_enemy is not None:
-        color = "#00e5ff" if "magic" in dmg_kind else "#ff9944"
-        dmg_html += f'<div class="dmg-num" style="right:20%;bottom:110px;color:{color}">-{dmg_enemy}</div>'
-    if dmg_hero is not None:
-        dmg_html += f'<div class="dmg-num" style="left:20%;bottom:110px;color:#ff4444">-{dmg_hero}</div>'
-
-    banner_html = f'<div class="banner-pop">{banner}</div>' if banner else ""
-    stun_html = '<div class="stun-pop" style="right:16%;bottom:155px">STUN!</div>' if (display_enemy and display_enemy.get('stunned')) else ""
-
-    enemy_block = ""
-    if display_enemy:
-        ep = enemy_hp_pct * 100
-        ehp_cur = max(0, display_enemy['hp'])
-        ehp_max = display_enemy['max_hp']
-        aura_cls = "boss-phase2" if display_enemy.get("phase2") else ""
-        enemy_block = f"""
-        <div class="hp-row">
-          <span class="hp-lbl" style="color:#b87070;text-align:right">{enemy_name_clean}</span>
-          <div class="hp-track"><div class="hp-fill enemy-fill" style="width:{ep:.1f}%"></div></div>
-          <span class="hp-val">{ehp_cur}/{ehp_max}</span>
-        </div>
-        <div class="sprite-wrap enemy-wrap">
-          <div class="px-sprite sprite-enemy {aura_cls}" style="box-shadow:{enemy_shadow}"></div>
-          <div class="sprite-lbl" style="color:#e74c3c">{enemy_name_clean}</div>
-        </div>"""
-
-    hhp = hero_hp_pct * 100
-
-    html = f"""<!DOCTYPE html>
+ARENA_TEMPLATE = r"""<!DOCTYPE html>
 <html><head><meta charset="UTF-8">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600&display=swap');
-*{{box-sizing:border-box;margin:0;padding:0;}}
-body{{background:transparent;overflow:hidden;}}
-.arena{{
-  position:relative;
-  background:linear-gradient(180deg,#0d0508 0%,#1a0a10 60%,#0a0305 100%);
-  border:1px solid rgba(192,57,43,.35);border-radius:14px;
-  padding:14px 16px 0;overflow:hidden;height:230px;
-  box-shadow:0 0 40px rgba(0,0,0,.9),inset 0 0 60px rgba(100,0,0,.12);
-  font-family:'Cinzel',serif;
-}}
-.arena::before{{content:'';position:absolute;bottom:60px;left:0;right:0;height:2px;
-  background:linear-gradient(90deg,transparent,rgba(201,168,76,.14),rgba(201,168,76,.26),rgba(201,168,76,.14),transparent);}}
-.arena::after{{content:'';position:absolute;bottom:0;left:0;right:0;height:60px;
-  background:linear-gradient(0deg,rgba(10,3,8,.95),transparent);pointer-events:none;z-index:2;}}
-.hp-row{{display:flex;align-items:center;gap:8px;margin-bottom:5px;z-index:5;position:relative;}}
-.hp-lbl{{font-size:10px;color:#8a7060;min-width:95px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}}
-.hp-track{{flex:1;height:9px;background:rgba(255,255,255,.07);border-radius:5px;overflow:hidden;}}
-.hp-fill{{height:100%;border-radius:5px;transition:width .4s ease;}}
-.hero-fill{{background:linear-gradient(90deg,#7b0000,#c0392b 60%,#e74c3c);}}
-.enemy-fill{{background:linear-gradient(90deg,#5a0000,#8b0000 60%,#c0392b);}}
-.hp-val{{font-size:9px;color:#d4b896;min-width:54px;text-align:right;}}
-.vs{{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);
-  font-family:'Cinzel Decorative',serif;font-size:11px;color:rgba(201,168,76,.2);letter-spacing:.18em;}}
-.px-sprite{{width:{SCALE}px;height:{SCALE}px;position:relative;image-rendering:pixelated;}}
-.boss-phase2{{filter:drop-shadow(0 0 10px #ff1744) contrast(1.25);}}
-.sprite-wrap{{position:absolute;bottom:60px;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:3;}}
-.hero-wrap{{left:13%;}} .enemy-wrap{{right:13%;}}
-.sprite-lbl{{font-family:'Cinzel Decorative',serif;font-size:9px;white-space:nowrap;text-shadow:0 0 8px currentColor;}}
-.dmg-num{{position:absolute;font-family:'Cinzel Decorative',serif;font-weight:900;font-size:18px;
-  pointer-events:none;z-index:20;animation:dmg-float 1s ease forwards;text-shadow:0 0 8px currentColor;}}
-@keyframes dmg-float{{0%{{opacity:1;transform:translateY(0) scale(1.2);}}100%{{opacity:0;transform:translateY(-48px) scale(.7);}}}}
-.stun-pop{{position:absolute;font-family:'Cinzel Decorative',serif;font-size:11px;color:#ffcc00;
-  animation:stun-float .8s ease forwards;z-index:20;}}
-@keyframes stun-float{{0%{{opacity:1;transform:translateY(0);}}100%{{opacity:0;transform:translateY(-28px);}}}}
-.banner-pop{{position:absolute;top:56px;left:50%;transform:translateX(-50%);
-  background:linear-gradient(90deg,transparent,rgba(150,20,220,.85),transparent);
-  color:#fff;font-family:'Cinzel Decorative',serif;font-size:11px;letter-spacing:.12em;
-  padding:4px 24px;white-space:nowrap;z-index:25;animation:banner-fade 1.5s ease forwards;}}
-@keyframes banner-fade{{0%{{opacity:0;transform:translateX(-50%) scale(.9);}}15%,75%{{opacity:1;transform:translateX(-50%) scale(1);}}100%{{opacity:0;}}}}
+@import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@900&family=Noto+Sans+JP:wght@900&family=Rajdhani:wght@700&display=swap');
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: transparent; overflow: hidden; font-family: 'Rajdhani', sans-serif; }
 
-.anim-hero-attack .sprite-hero{{animation:hero-slash .5s ease forwards;}}
-@keyframes hero-slash{{0%{{transform:translateX(0);}}50%{{transform:translateX(55px) scaleX(1.15);}}100%{{transform:translateX(0);}}}}
-.anim-hero-magic .sprite-hero{{animation:hero-cast .6s ease forwards;}}
-@keyframes hero-cast{{0%,100%{{transform:translateY(0);filter:brightness(1);}}45%{{transform:translateY(-12px) scale(1.15);filter:brightness(2) hue-rotate(190deg);}}}}
-.anim-hero-fury .sprite-hero{{animation:fury-aura .5s ease forwards;}}
-@keyframes fury-aura{{0%,100%{{filter:brightness(1);transform:scale(1);}}40%{{filter:brightness(2.4) sepia(1) hue-rotate(-20deg);transform:scale(1.18);}}}}
-.anim-hero-hit .sprite-hero{{animation:hero-hurt .45s ease forwards;}}
-@keyframes hero-hurt{{0%,100%{{transform:translateX(0);}}20%{{transform:translateX(-10px);filter:brightness(2.5) sepia(1) hue-rotate(-30deg);}}50%{{transform:translateX(6px);}}}}
-.anim-hero-block .sprite-hero{{animation:hero-block .45s ease forwards;}}
-@keyframes hero-block{{0%,100%{{transform:translateX(0);}}35%{{transform:translateX(10px);filter:brightness(2) sepia(1) saturate(2);}}}}
-.anim-hero-dodge .sprite-hero{{animation:hero-dodge .5s ease forwards;}}
-@keyframes hero-dodge{{0%,100%{{transform:translate(0,0);}}40%{{transform:translate(-22px,-16px) rotate(-10deg);}}}}
-.anim-hero-death .sprite-hero{{animation:hero-die 1s ease forwards;}}
-@keyframes hero-die{{0%{{opacity:1;}}100%{{transform:translateY(22px) rotate(-90deg) scale(.25);opacity:0;}}}}
-.anim-enemy-stun .sprite-enemy{{animation:enemy-stun .6s ease forwards;}}
-@keyframes enemy-stun{{0%,100%{{transform:scaleX(-1);}}30%{{transform:scaleX(-1) rotate(12deg);}}60%{{transform:scaleX(-1) rotate(-10deg);}}}}
-.anim-enemy-death .sprite-enemy{{animation:enemy-die .85s ease forwards;}}
-@keyframes enemy-die{{0%{{transform:scaleX(-1);opacity:1;}}100%{{transform:scaleX(-1) scale(0) rotate(60deg);opacity:0;}}}}
-.flash{{position:absolute;inset:0;pointer-events:none;z-index:10;}}
-.anim-hero-attack .flash,.anim-hero-fury .flash{{animation:fl-red .5s ease forwards;}}
-.anim-hero-magic .flash{{animation:fl-blue .6s ease forwards;}}
-.anim-hero-hit .flash{{animation:fl-dmg .45s ease forwards;}}
-.anim-enemy-death .flash{{animation:fl-gold .85s ease forwards;}}
-@keyframes fl-red{{0%,100%{{background:transparent;}}40%{{background:rgba(192,57,43,.18);}}}}
-@keyframes fl-blue{{0%,100%{{background:transparent;}}40%{{background:rgba(0,229,255,.18);}}}}
-@keyframes fl-dmg{{0%,100%{{background:transparent;}}30%{{background:rgba(220,20,20,.22);}}}}
-@keyframes fl-gold{{0%,100%{{background:transparent;}}40%{{background:rgba(201,168,76,.18);}}}}
-</style></head>
+.arena {
+  position: relative; height: 278px; overflow: hidden;
+  background: radial-gradient(circle at 50% 24%, #3d0919 0%, #150717 48%, #07040b 100%);
+  border: 2.5px solid #050408; outline: 2px solid rgba(255, 30, 66, .55);
+  box-shadow: inset 0 0 60px rgba(0,0,0,.9);
+}
+
+/* Textura de retícula de mangá */
+.screentone {
+  position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
+/* Lua de Sangue + Silhueta do Castelo */
+.blood-moon {
+  position: absolute; top: 34px; left: 50%; transform: translateX(-50%);
+  width: 96px; height: 96px; border-radius: 50%; z-index: 1;
+  background: radial-gradient(circle at 38% 36%, #ff6b81, #c90f2e 55%, #5c0010 100%);
+  box-shadow: 0 0 42px rgba(255, 30, 66, .55), 0 0 85px rgba(255, 30, 66, .25);
+  opacity: .85;
+}
+.pillar {
+  position: absolute; bottom: 52px; width: 22px; height: 155px;
+  background: linear-gradient(90deg, #06030a, #170d20, #06030a);
+  opacity: .65; z-index: 1;
+}
+.p-l { left: 6%; } .p-r { right: 6%; }
+
+/* Chão da arena */
+.floor-line {
+  position: absolute; bottom: 52px; left: 0; right: 0; height: 3px; z-index: 2;
+  background: linear-gradient(90deg, transparent, #ff1e42, #f5c542, #ff1e42, transparent);
+}
+.floor-grad {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 52px; z-index: 2;
+  background: linear-gradient(180deg, #120818 0%, #050308 100%);
+}
+
+/* Vinheta de HP crítico (<25%) */
+.danger-vignette {
+  position: absolute; inset: 0; pointer-events: none; z-index: 14;
+  box-shadow: inset 0 0 55px rgba(255, 20, 50, .7);
+  animation: danger-pulse 1.1s ease-in-out infinite;
+}
+@keyframes danger-pulse { 0%,100% { opacity: .45; } 50% { opacity: .95; } }
+
+/* Speedlines radiais (Mangá) */
+.speedlines {
+  position: absolute; inset: -40px; pointer-events: none; z-index: 11; opacity: 0;
+  background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.22) 0deg 2deg, transparent 2deg 11deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 32%, black 72%);
+  mask-image: radial-gradient(circle, transparent 32%, black 72%);
+}
+.has-impact .speedlines, .vfx-ult .speedlines { animation: speed-burst .55s ease-out forwards; }
+@keyframes speed-burst {
+  0% { opacity: 0; transform: scale(1.25) rotate(0deg); }
+  20% { opacity: .85; transform: scale(1) rotate(5deg); }
+  100% { opacity: 0; transform: scale(1.1) rotate(12deg); }
+}
+
+/* IMPACT FRAME SAKUGA (P&B Invertido + Screen Shake) */
+.has-impact { animation: impact-shake .48s cubic-bezier(.36,.07,.19,.97) both; }
+@keyframes impact-shake {
+  0%   { transform: translate(0,0); filter: invert(1) contrast(320%) grayscale(1); }
+  16%  { transform: translate(-7px, 4px); filter: invert(1) contrast(320%) grayscale(1); }
+  24%  { transform: translate(8px, -5px); filter: none; }
+  45%  { transform: translate(-5px, 3px); }
+  70%  { transform: translate(3px, -2px); }
+  100% { transform: translate(0,0); }
+}
+
+/* HUD SUPERIOR COM BARRA DE DANO ATRASADO */
+.top-hud {
+  position: relative; z-index: 8; padding: 10px 14px 0;
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
+}
+.hud-side { flex: 1; max-width: 44%; }
+.hud-meta { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: .06em; margin-bottom: 3px; }
+.hud-name-h { color: #ffe484; text-shadow: 1px 1px 0 #000; }
+.hud-name-e { color: #ff6b81; text-shadow: 1px 1px 0 #000; }
+.hud-nums   { color: #fff; text-shadow: 1px 1px 0 #000; }
+.hp-track {
+  position: relative; height: 12px; background: #07050a;
+  border: 2px solid #050408; outline: 1px solid rgba(255,255,255,.22);
+  transform: skewX(-16deg); overflow: hidden;
+}
+.hp-delay {
+  position: absolute; inset: 0 auto 0 0; background: #fff4b8;
+  transition: width 1.05s cubic-bezier(.22, 1, .36, 1) .18s;
+}
+.hp-real {
+  position: absolute; inset: 0 auto 0 0;
+  transition: width .22s ease-out;
+}
+.hero-real  { background: linear-gradient(90deg, #b80022, #ff1e42 70%, #ff758c); }
+.enemy-real { background: linear-gradient(90deg, #7000b8, #ff1e42 75%, #ff8a65); }
+
+.vs-mark {
+  font-family: 'Cinzel Decorative', serif; font-weight: 900; font-size: 13px;
+  color: rgba(255, 228, 132, .55); padding-top: 8px; text-shadow: 2px 2px 0 #000;
+}
+
+/* PERSONAGENS SVG + AURA */
+.char-wrap {
+  position: absolute; bottom: 48px; width: 118px; height: 128px; z-index: 6;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+}
+.hero-wrap  { left: 11%; }
+.enemy-wrap { right: 11%; }
+.char-svg { width: 110px; height: 120px; overflow: visible; filter: drop-shadow(0 6px 8px rgba(0,0,0,.9)); }
+.enemy-wrap .char-svg { transform: scaleX(-1); }
+
+/* Respiração idle anime */
+.hero-wrap  .char-inner { animation: idle-breathe 2.2s ease-in-out infinite; transform-origin: bottom center; }
+.enemy-wrap .char-inner { animation: idle-breathe 2.5s ease-in-out infinite .4s; transform-origin: bottom center; }
+@keyframes idle-breathe { 0%,100% { transform: scaleY(1) translateY(0); } 50% { transform: scaleY(1.03) translateY(-2px); } }
+
+/* Aura SVG animada (Fúria / Overdrive 100% / Boss Fase 2) */
+.aura-ring {
+  position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);
+  width: 118px; height: 118px; border-radius: 50%; pointer-events: none; z-index: -1;
+  filter: url(#anime-aura); opacity: .78;
+  animation: aura-flicker .9s ease-in-out infinite alternate;
+}
+.aura-hero { background: radial-gradient(circle, __HERO_AURA__ 0%, transparent 68%); }
+.aura-boss { background: radial-gradient(circle, #ff1e42 0%, #8b00ff 42%, transparent 70%); }
+@keyframes aura-flicker { 0% { transform: translateX(-50%) scale(.95); } 100% { transform: translateX(-50%) scale(1.12) translateY(-6px); } }
+
+.char-tag {
+  margin-top: 2px; font-size: 10px; font-weight: 700; letter-spacing: .12em;
+  text-transform: uppercase; padding: 1px 10px; background: #050408;
+  border: 1px solid currentColor; transform: skewX(-12deg);
+}
+
+/* ANIMAÇÕES DE AÇÃO */
+.anim-hero-attack .hero-wrap  { animation: hero-dash .48s cubic-bezier(.2,.9,.3,1) forwards; }
+@keyframes hero-dash {
+  0% { transform: translateX(0); }
+  35% { transform: translateX(115px) scale(1.08) skewX(-8deg); }
+  65% { transform: translateX(92px) scale(1.03); }
+  100% { transform: translateX(0); }
+}
+.anim-hero-magic .hero-wrap   { animation: hero-cast .55s ease forwards; }
+@keyframes hero-cast {
+  0%,100% { transform: translateY(0); filter: none; }
+  45% { transform: translateY(-14px) scale(1.08); filter: drop-shadow(0 0 18px #00f0ff); }
+}
+.anim-hero-fury .hero-wrap    { animation: hero-fury .52s ease forwards; }
+@keyframes hero-fury {
+  0% { transform: translateX(0) scale(1); }
+  35% { transform: translateX(125px) scale(1.16); filter: drop-shadow(0 0 20px #ff1e42); }
+  100% { transform: translateX(0) scale(1); }
+}
+.anim-hero-block .hero-wrap   { animation: hero-block .45s ease forwards; }
+@keyframes hero-block {
+  0%,100% { transform: translateX(0); }
+  35% { transform: translateX(16px) scale(1.05); filter: drop-shadow(0 0 18px #f5c542); }
+}
+.anim-hero-dodge .hero-wrap   { animation: hero-dodge .48s ease forwards; }
+@keyframes hero-dodge {
+  0%,100% { transform: translate(0,0); opacity: 1; }
+  35% { transform: translate(-34px,-16px) skewX(14deg); opacity: .55; }
+}
+.anim-hero-hit .hero-wrap     { animation: char-hurt .42s ease forwards; }
+@keyframes char-hurt {
+  0%,100% { transform: translateX(0); }
+  20% { transform: translateX(-14px); filter: brightness(2.8) saturate(2); }
+  55% { transform: translateX(8px); }
+}
+.anim-hero-death .hero-wrap   { animation: hero-die .95s ease forwards; }
+@keyframes hero-die { 0% { opacity: 1; } 100% { transform: translateY(24px) rotate(-85deg) scale(.5); opacity: 0; } }
+.anim-enemy-stun .enemy-wrap  { animation: en-stun .55s ease forwards; }
+@keyframes en-stun { 0%,100% { transform: rotate(0); } 30% { transform: rotate(10deg); } 65% { transform: rotate(-10deg); } }
+.anim-enemy-death .enemy-wrap { animation: en-die .8s ease forwards; }
+@keyframes en-die { 0% { opacity: 1; } 25% { filter: brightness(4); transform: scale(1.15); } 100% { opacity: 0; transform: scale(.2) translateY(30px); } }
+
+/* VFX SVG (ARCO DE CORTE / SELO MÁGICO / PARRY) */
+.vfx-layer { position: absolute; right: 9%; bottom: 60px; width: 150px; height: 150px; pointer-events: none; z-index: 15; }
+.vfx-slash-arc { stroke-dasharray: 260; stroke-dashoffset: 260; animation: slash-draw .42s ease-out forwards; }
+@keyframes slash-draw { 0% { stroke-dashoffset: 260; opacity: 1; } 60% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: -120; opacity: 0; } }
+.vfx-magic-ring { transform-origin: 75px 75px; animation: magic-pop .55s ease-out forwards; }
+@keyframes magic-pop { 0% { transform: scale(.2) rotate(0deg); opacity: 1; } 65% { transform: scale(1.15) rotate(90deg); opacity: .95; } 100% { transform: scale(1.5) rotate(140deg); opacity: 0; } }
+
+/* NÚMEROS DE DANO + ONOMATOPEIAS MANGÁ */
+.dmg-num {
+  position: absolute; font-family: 'Cinzel Decorative', serif; font-weight: 900;
+  font-size: 26px; pointer-events: none; z-index: 18;
+  -webkit-text-stroke: 1.5px #050408; text-shadow: 3px 3px 0 #050408, 0 0 14px currentColor;
+  animation: dmg-pop .95s cubic-bezier(.18,.89,.32,1.28) forwards;
+}
+@keyframes dmg-pop {
+  0%   { opacity: 1; transform: translateY(10px) scale(1.55) rotate(-6deg); }
+  35%  { opacity: 1; transform: translateY(-22px) scale(1.05) rotate(2deg); }
+  100% { opacity: 0; transform: translateY(-56px) scale(.8); }
+}
+.callout-pop {
+  position: absolute; top: 54px; left: 50%; transform: translateX(-50%) skewX(-12deg);
+  font-family: 'Cinzel Decorative', serif; font-weight: 900; font-size: 20px;
+  color: #ffe484; -webkit-text-stroke: 1.2px #050408;
+  text-shadow: 3px 3px 0 #ff1e42, 0 0 18px rgba(255, 228, 132, .9);
+  pointer-events: none; z-index: 20; animation: callout-anim 1.05s ease forwards;
+}
+@keyframes callout-anim {
+  0% { opacity: 0; transform: translateX(-50%) scale(1.8) skewX(-12deg); }
+  20% { opacity: 1; transform: translateX(-50%) scale(1) skewX(-12deg); }
+  80% { opacity: 1; transform: translateX(-50%) scale(1.04) skewX(-12deg); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-16px) skewX(-12deg); }
+}
+
+/* CUT-IN DIAGONAL ANIME (ULTIMATE / PARRY / FASE 2) */
+.cutin-bar {
+  position: absolute; left: -12%; right: -12%; top: 36%; z-index: 25;
+  transform: rotate(-4deg); padding: 10px 0; text-align: center; pointer-events: none;
+  background: linear-gradient(90deg, #050408 0%, __CUTIN_COLOR__ 50%, #050408 100%);
+  border-top: 3px solid #fff; border-bottom: 3px solid #fff;
+  box-shadow: 0 0 30px __CUTIN_COLOR__;
+  animation: cutin-slide 1.55s cubic-bezier(.16, 1, .3, 1) forwards;
+}
+.cutin-jp {
+  font-family: 'Noto Sans JP', sans-serif; font-size: 11px; letter-spacing: .35em;
+  color: #fff; opacity: .92; text-shadow: 1px 1px 0 #000;
+}
+.cutin-title {
+  font-family: 'Cinzel Decorative', serif; font-weight: 900; font-size: 18px;
+  letter-spacing: .14em; color: #fff; text-shadow: 2px 2px 0 #000;
+}
+@keyframes cutin-slide {
+  0%   { opacity: 0; transform: rotate(-4deg) translateX(-110%) scaleY(.3); }
+  16%  { opacity: 1; transform: rotate(-4deg) translateX(0) scaleY(1); }
+  78%  { opacity: 1; transform: rotate(-4deg) translateX(0) scaleY(1); }
+  100% { opacity: 0; transform: rotate(-4deg) translateX(110%) scaleY(.3); }
+}
+
+/* Botão discreto de SFX procedural */
+.sfx-btn {
+  position: absolute; bottom: 8px; right: 10px; z-index: 30;
+  background: rgba(5,4,8,.82); color: #ffe484; border: 1px solid rgba(245,197,66,.5);
+  font-family: 'Rajdhani', sans-serif; font-size: 11px; font-weight: 700;
+  padding: 2px 8px; cursor: pointer; transform: skewX(-10deg);
+}
+</style>
+</head>
 <body>
-<div class="arena {anim_cls}">
-  <div class="hp-row">
-    <span class="hp-lbl">{ss.hero_class}</span>
-    <div class="hp-track"><div class="hp-fill hero-fill" style="width:{hhp:.1f}%"></div></div>
-    <span class="hp-val">{ss.hp}/{ss.max_hp}</span>
+<!-- Definição global de filtro SVG de aura ondulante -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <filter id="anime-aura">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04 0.12" numOctaves="2" result="noise">
+        <animate attributeName="baseFrequency" dur="1.4s" values="0.04 0.12;0.06 0.18;0.04 0.12" repeatCount="indefinite"/>
+      </feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="14"/>
+    </filter>
+  </defs>
+</svg>
+
+<div class="arena __ARENA_CLASSES__">
+  <div class="screentone"></div>
+  <div class="blood-moon"></div>
+  <div class="pillar p-l"></div>
+  <div class="pillar p-r"></div>
+  <div class="speedlines"></div>
+  __DANGER_HTML__
+
+  <div class="top-hud">
+    <div class="hud-side">
+      <div class="hud-meta">
+        <span class="hud-name-h">__HERO_NAME__</span>
+        <span class="hud-nums">__HERO_HP_TEXT__</span>
+      </div>
+      <div class="hp-track">
+        <div class="hp-delay" id="hDelay" style="width:__HERO_PREV_PCT__%"></div>
+        <div class="hp-real hero-real" style="width:__HERO_CUR_PCT__%"></div>
+      </div>
+    </div>
+    <div class="vs-mark">VS</div>
+    __ENEMY_HUD_HTML__
   </div>
-  {enemy_block}
-  <div class="vs">VS</div>
-  <div class="sprite-wrap hero-wrap">
-    <div class="px-sprite sprite-hero" style="box-shadow:{hero_shadow}"></div>
-    <div class="sprite-lbl" style="color:#c9a84c">{ss.hero_class}</div>
+
+  <div class="char-wrap hero-wrap">
+    __HERO_AURA_HTML__
+    <div class="char-inner">__HERO_SVG__</div>
+    <div class="char-tag" style="color:__HERO_COLOR__">__HERO_NAME__</div>
   </div>
-  <div class="flash"></div>
-  {banner_html}
-  {dmg_html}
-  {stun_html}
+
+  __ENEMY_SPRITE_HTML__
+  __VFX_HTML__
+  __DMG_HTML__
+  __CALLOUT_HTML__
+  __CUTIN_HTML__
+
+  <div class="floor-line"></div>
+  <div class="floor-grad"></div>
+  <button class="sfx-btn" id="sfxToggle" onclick="toggleSfx()">🔇 SFX</button>
 </div>
+
+<script>
+// Anima barra de dano atrasado (delayed bar)
+setTimeout(() => {
+  const hd = document.getElementById('hDelay');
+  if (hd) hd.style.width = '__HERO_CUR_PCT__%';
+  const ed = document.getElementById('eDelay');
+  if (ed) ed.style.width = '__ENEMY_CUR_PCT__%';
+}, 70);
+
+// Sintetizador Web Audio API opcional (sem arquivos externos)
+const sfxBtn = document.getElementById('sfxToggle');
+let sfxOn = localStorage.getItem('dc_sfx') === '1';
+function syncBtn() { sfxBtn.textContent = sfxOn ? '🔊 SFX ON' : '🔇 SFX OFF'; }
+syncBtn();
+
+function playTone(type) {
+  if (!sfxOn || !type) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    if (type === 'ult' || type === 'parry') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(type === 'parry' ? 880 : 220, now);
+      osc.frequency.exponentialRampToValueAtTime(type === 'parry' ? 1760 : 55, now + 0.32);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      osc.start(now); osc.stop(now + 0.36);
+    } else if (type === 'magic') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(140, now + 0.24);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      osc.start(now); osc.stop(now + 0.26);
+    } else if (type === 'slash') {
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.exponentialRampToValueAtTime(75, now + 0.14);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.start(now); osc.stop(now + 0.16);
+    }
+  } catch (e) {}
+}
+
+function toggleSfx() {
+  sfxOn = !sfxOn;
+  localStorage.setItem('dc_sfx', sfxOn ? '1' : '0');
+  syncBtn();
+  if (sfxOn) playTone('parry');
+}
+
+playTone('__VFX_TYPE__');
+</script>
 </body></html>"""
 
-    components.html(html, height=240, scrolling=False)
+def _build_vfx_svg(vfx_type: str, accent: str) -> str:
+    if vfx_type == "slash":
+        return f"""<svg viewBox="0 0 150 150" class="vfx-layer">
+          <path d="M18,125 Q70,22 136,18" fill="none" stroke="{accent}" stroke-width="11" stroke-linecap="round" class="vfx-slash-arc"/>
+          <path d="M24,122 Q72,28 134,20" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" class="vfx-slash-arc"/>
+        </svg>"""
+    if vfx_type == "magic":
+        return """<svg viewBox="0 0 150 150" class="vfx-layer">
+          <g class="vfx-magic-ring">
+            <circle cx="75" cy="75" r="48" fill="none" stroke="#00f0ff" stroke-width="5" stroke-dasharray="14 8"/>
+            <polygon points="75,20 122,102 28,102" fill="none" stroke="#b84dff" stroke-width="4"/>
+            <circle cx="75" cy="75" r="18" fill="rgba(0,240,255,.45)"/>
+          </g>
+        </svg>"""
+    if vfx_type == "parry":
+        return """<svg viewBox="0 0 150 150" class="vfx-layer" style="right:auto;left:18%">
+          <g class="vfx-magic-ring">
+            <polygon points="75,8 88,58 142,75 88,92 75,142 62,92 8,75 62,58" fill="#ffe484" stroke="#ffffff" stroke-width="3"/>
+          </g>
+        </svg>"""
+    if vfx_type == "ult":
+        return f"""<svg viewBox="0 0 150 150" class="vfx-layer">
+          <g class="vfx-magic-ring">
+            <circle cx="75" cy="75" r="56" fill="none" stroke="{accent}" stroke-width="7"/>
+            <path d="M12,132 L138,14 M18,18 L132,132" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+          </g>
+        </svg>"""
+    return ""
+
+def render_arena(enemy):
+    ss = st.session_state
+    c = CLASSES[ss.hero_class]
+    display_enemy = enemy or ss.get('dying_enemy')
+
+    hero_cur_pct  = max(0.0, min(100.0, (ss.hp / ss.max_hp) * 100))
+    prev_h_hp     = ss.get('arena_prev_hero_hp')
+    hero_prev_pct = max(hero_cur_pct, min(100.0, (prev_h_hp / ss.max_hp) * 100)) if prev_h_hp is not None else hero_cur_pct
+
+    enemy_cur_pct = enemy_prev_pct = 0.0
+    enemy_hud_html = '<div class="hud-side"></div>'
+    enemy_sprite_html = ""
+
+    if display_enemy:
+        ehp_cur = max(0, display_enemy['hp'])
+        ehp_max = display_enemy['max_hp']
+        enemy_cur_pct = (ehp_cur / ehp_max) * 100
+        prev_e_hp = ss.get('arena_prev_enemy_hp')
+        enemy_prev_pct = max(enemy_cur_pct, min(100.0, (prev_e_hp / ehp_max) * 100)) if prev_e_hp is not None else enemy_cur_pct
+
+        parts = display_enemy['name'].split(' ', 1)
+        ename = parts[1] if len(parts) > 1 else parts[0]
+
+        enemy_hud_html = f"""
+        <div class="hud-side">
+          <div class="hud-meta">
+            <span class="hud-nums">{ehp_cur}/{ehp_max}</span>
+            <span class="hud-name-e">{ename}</span>
+          </div>
+          <div class="hp-track">
+            <div class="hp-delay" id="eDelay" style="width:{enemy_prev_pct:.1f}%"></div>
+            <div class="hp-real enemy-real" style="width:{enemy_cur_pct:.1f}%"></div>
+          </div>
+        </div>"""
+
+        boss_aura = '<div class="aura-ring aura-boss"></div>' if (display_enemy.get("phase2") or display_enemy.get("is_boss")) else ""
+        enemy_sprite_html = f"""
+        <div class="char-wrap enemy-wrap">
+          {boss_aura}
+          <div class="char-inner">{_enemy_svg(display_enemy['name'])}</div>
+          <div class="char-tag" style="color:#ff4757">{ename}</div>
+        </div>"""
+
+    # Auras e estados da arena
+    hero_aura_on = (ss.overdrive >= 100) or (ss.hero_class == "Berserker" and hero_cur_pct < 25)
+    hero_aura_html = '<div class="aura-ring aura-hero"></div>' if hero_aura_on else ""
+    danger_html = '<div class="danger-vignette"></div>' if (0 < hero_cur_pct < 25) else ""
+
+    arena_classes = [ss.get('arena_anim', '')]
+    if ss.get('arena_impact'):
+        arena_classes.append("has-impact")
+    vfx_type = ss.get('arena_vfx', '')
+    if vfx_type == "ult":
+        arena_classes.append("vfx-ult")
+
+    vfx_html = _build_vfx_svg(vfx_type, c["color"])
+
+    dmg_html = ""
+    if ss.get('arena_dmg_enemy') is not None:
+        dcol = "#00f0ff" if "magic" in ss.get('arena_dmg_kind', '') else "#ffe484"
+        dmg_html += f'<div class="dmg-num" style="right:18%;bottom:132px;color:{dcol}">-{ss.arena_dmg_enemy}</div>'
+    if ss.get('arena_dmg_hero') is not None:
+        dmg_html += f'<div class="dmg-num" style="left:18%;bottom:132px;color:#ff1e42">-{ss.arena_dmg_hero}</div>'
+
+    callout = ss.get('arena_callout', '')
+    callout_html = f'<div class="callout-pop">{callout}</div>' if callout else ""
+
+    cutin = ss.get('arena_cutin')
+    cutin_color = "#ff1e42"
+    cutin_html = ""
+    if cutin:
+        ctitle, csub, cutin_color = cutin
+        cutin_html = f'<div class="cutin-bar"><div class="cutin-jp">{csub}</div><div class="cutin-title">{ctitle}</div></div>'
+
+    html = (ARENA_TEMPLATE
+        .replace("__ARENA_CLASSES__", " ".join(x for x in arena_classes if x))
+        .replace("__HERO_AURA__", c["color"])
+        .replace("__HERO_COLOR__", c["color"])
+        .replace("__HERO_NAME__", ss.hero_class)
+        .replace("__HERO_HP_TEXT__", f"{ss.hp}/{ss.max_hp}")
+        .replace("__HERO_PREV_PCT__", f"{hero_prev_pct:.1f}")
+        .replace("__HERO_CUR_PCT__", f"{hero_cur_pct:.1f}")
+        .replace("__ENEMY_CUR_PCT__", f"{enemy_cur_pct:.1f}")
+        .replace("__HERO_SVG__", HERO_SVGS[ss.hero_class])
+        .replace("__HERO_AURA_HTML__", hero_aura_html)
+        .replace("__DANGER_HTML__", danger_html)
+        .replace("__ENEMY_HUD_HTML__", enemy_hud_html)
+        .replace("__ENEMY_SPRITE_HTML__", enemy_sprite_html)
+        .replace("__VFX_HTML__", vfx_html)
+        .replace("__DMG_HTML__", dmg_html)
+        .replace("__CALLOUT_HTML__", callout_html)
+        .replace("__CUTIN_HTML__", cutin_html)
+        .replace("__CUTIN_COLOR__", cutin_color)
+        .replace("__VFX_TYPE__", vfx_type)
+    )
+
+    components.html(html, height=288, scrolling=False)
+
+    # Limpa triggers de 1 turno
     ss.arena_anim = ANIM_NONE
     ss.arena_dmg_hero = None
     ss.arena_dmg_enemy = None
     ss.arena_dmg_kind = ""
-    ss.arena_banner = ""
+    ss.arena_impact = False
+    ss.arena_vfx = ""
+    ss.arena_callout = ""
+    ss.arena_cutin = None
+    ss.arena_prev_hero_hp = None
+    ss.arena_prev_enemy_hp = None
     if not enemy:
         ss['dying_enemy'] = None
 
 
 # ============================================================
-# TELAS DE MENU, PAINEL DO HERÓI, EVENTOS E RELÍQUIAS
+# TELAS: MENU, HUD, EVENTOS, RELÍQUIAS
 # ============================================================
 def render_menu():
     st.markdown("<div class='castle-title'>Dark Castle</div>", unsafe_allow_html=True)
-    st.markdown("<div class='castle-subtitle'>✦ Ascensão v2.0 ✦</div>", unsafe_allow_html=True)
+    st.markdown("<div class='castle-jp'>黒城覚醒 · ASCENSÃO v3.0</div>", unsafe_allow_html=True)
     st.markdown("""
 <div class="lore-card">
-  <span class="lore-title">📜 A Profecia</span>
-  O Castelo das Sombras ergueu-se sobre os ossos de mil guerreiros.
-  Cinco andares, cinco chefes despertos. Leia a intenção dos monstros,
-  quebre suas posturas e forje sua build com relíquias amaldiçoadas.
+  <span class="lore-title">📜 A PROFECIA DA LUA DE SANGUE</span>
+  Cinco andares. Cinco chefes despertos. Leia a intenção dos monstros, encaixe
+  <b>Parries Perfeitos</b>, quebre posturas e libere seu <b>Despertar</b> para tomar o Trono Eterno.
 </div>""", unsafe_allow_html=True)
 
     st.markdown("<div class='section-hdr'>Escolha sua linhagem</div>", unsafe_allow_html=True)
@@ -1174,9 +1713,11 @@ def render_menu():
     for idx, (name, data) in enumerate(CLASSES.items()):
         with cols[idx % 2]:
             st.markdown(
-                f'<div class="class-card">'
-                f'<span class="class-icon">{data["icon"]}</span>'
-                f'<div class="class-name">{name}</div>'
+                f'<div class="manga-card" style="border-left:4px solid {data["color"]}">'
+                f'<div style="display:flex;justify-content:space-between;align-items:center">'
+                f'<div class="class-name">{data["icon"]} {name}</div>'
+                f'<span style="font-family:Noto Sans JP,sans-serif;font-size:.75rem;color:{data["color"]}">{data["jp"]}</span>'
+                f'</div>'
                 f'<div class="class-desc">{data["desc"]}</div>'
                 f'{build_stat_bars(data["stats"])}</div>',
                 unsafe_allow_html=True
@@ -1194,14 +1735,10 @@ def render_hero_panel():
     a_col = rarity_color(ss.armor.get('rarity', 'comum'))
 
     badges = ""
-    if is_fury:
-        badges += ' <span class="fury-badge">⚡ FÚRIA</span>'
-    if ss.hero_status.get("next_crit"):
-        badges += '<span class="buff-badge">👁️ PRÓX. CRÍTICO</span>'
-    if ss.hero_status.get("free_skill"):
-        badges += '<span class="buff-badge">🌌 TÉCNICA GRÁTIS</span>'
-    if ss.hero_status.get("bleed", 0) > 0:
-        badges += f'<span class="status-chip st-bleed">🩸 {ss.hero_status["bleed"]}t</span>'
+    if is_fury:                          badges += ' <span class="fury-badge">⚡ FÚRIA</span>'
+    if ss.hero_status.get("next_crit"):  badges += '<span class="buff-badge">👁️ PRÓX. CRIT</span>'
+    if ss.hero_status.get("free_skill"): badges += '<span class="buff-badge">🌌 SEM CUSTO</span>'
+    if ss.hero_status.get("bleed", 0):   badges += f'<span class="status-chip st-bleed">🩸 {ss.hero_status["bleed"]}t</span>'
 
     relic_html = ""
     if ss.relics:
@@ -1210,9 +1747,10 @@ def render_hero_panel():
 
     atk_extra = f" (+{ss.bonus_atk})" if ss.bonus_atk else ""
     def_extra = f" (+{ss.bonus_def})" if ss.bonus_def else ""
+    low_cls = "low-hp" if hp_pct < 0.25 else ""
 
     st.markdown(f"""
-<div class="hero-3d">
+<div class="hero-hud {low_cls}">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
     <span class="hero-name">{CLASSES[ss.hero_class]['icon']} {ss.hero_class.upper()} {badges}</span>
     <span class="hero-gold">💰 {ss.gold}G</span>
@@ -1223,7 +1761,7 @@ def render_hero_panel():
   <div class="equip-row">
     <span>⚔️ <span class="equip-val" style="color:{w_col}">{ss.weapon['name']} +{ss.weapon['atk']}{atk_extra}</span></span>
     <span>🛡️ <span class="equip-val" style="color:{a_col}">{ss.armor['name']} +{ss.armor['def']}{def_extra}</span></span>
-    <span style="margin-left:auto;color:#7a6050">🏆 {ss.total_kills} abates</span>
+    <span style="margin-left:auto">🏆 {ss.total_kills} abates</span>
   </div>
   {relic_html}
 </div>""", unsafe_allow_html=True)
@@ -1231,20 +1769,20 @@ def render_hero_panel():
 def render_relic_selector():
     ss = st.session_state
     st.markdown("""
-<div class="event-card">
-  <div class="event-title">✨ RELÍQUIA DO ANDAR CONQUISTADA</div>
-  <div class="event-desc">Escolha 1 artefato para moldar sua build nos próximos andares:</div>
+<div class="manga-card event">
+  <div class="class-name" style="color:#e2a8ff">✨ RELÍQUIA DO ANDAR CONQUISTADA</div>
+  <div class="class-desc" style="margin:0">Escolha 1 artefato para evoluir sua build nos próximos andares:</div>
 </div>""", unsafe_allow_html=True)
 
     cols = st.columns(len(ss.pending_relic_choices))
     for idx, relic in enumerate(ss.pending_relic_choices):
         with cols[idx]:
             st.markdown(f"""
-<div class="relic-card">
-  <div class="relic-name">{relic['icon']} {relic['name']}</div>
-  <div class="relic-desc">{relic['desc']}</div>
+<div class="manga-card rare" style="min-height:118px">
+  <div class="class-name" style="font-size:.82rem">{relic['icon']} {relic['name']}</div>
+  <div class="class-desc" style="margin:0">{relic['desc']}</div>
 </div>""", unsafe_allow_html=True)
-            if st.button(f"Escolher", key=f"pick_relic_{relic['id']}"):
+            if st.button("Escolher", key=f"pick_relic_{relic['id']}"):
                 ss.relics.append(relic)
                 if relic["id"] == "coracao_ferro":
                     ss.max_hp += 35; ss.hp += 35; ss.bonus_def += 6
@@ -1253,23 +1791,22 @@ def render_relic_selector():
                 st.rerun()
 
 def spawn_random_event() -> dict:
-    events = [
+    return random.choice([
         {"id": "altar", "title": "🩸 Altar de Sangue",
          "desc": "Uma estátua antiga pulsa exigindo vitalidade em troca de poder permanente."},
         {"id": "campfire", "title": "🔥 Fogueira Sombria",
          "desc": "Brasas pálidas queimam em silêncio. Um raro momento de paz dentro do castelo."},
         {"id": "smith", "title": "⚒️ Ferreiro Amaldiçoado",
-         "desc": "Um espectro bate o martelo em uma bigorna de ferro negro, oferecendo temperar sua lâmina."},
-    ]
-    return random.choice(events)
+         "desc": "Um espectro bate o martelo na bigorna, oferecendo temperar sua arma."},
+    ])
 
 def render_event_card():
     ss = st.session_state
     ev = ss.active_event
     st.markdown(f"""
-<div class="event-card">
-  <div class="event-title">{ev['title']}</div>
-  <div class="event-desc">{ev['desc']}</div>
+<div class="manga-card event">
+  <div class="class-name" style="color:#e2a8ff">{ev['title']}</div>
+  <div class="class-desc" style="margin:0">{ev['desc']}</div>
 </div>""", unsafe_allow_html=True)
 
     c1, c2 = st.columns(2)
@@ -1277,27 +1814,23 @@ def render_event_card():
         hp_cost = max(10, int(ss.max_hp * 0.20))
         with c1:
             if st.button(f"🩸 Sacrificar {hp_cost} HP (+7 ATK perm.)", key="ev_altar_1"):
-                ss.hp = max(1, ss.hp - hp_cost)
-                ss.bonus_atk += 7
+                ss.hp = max(1, ss.hp - hp_cost); ss.bonus_atk += 7
                 log(f"🩸 Pacto aceito: -{hp_cost} HP por +7 ATK permanente!", "ult")
                 ss.active_event = None; st.rerun()
         with c2:
             if st.button("🚶 Ignorar e seguir", key="ev_altar_2"):
-                log("Você deixou o altar para trás.", "")
                 ss.active_event = None; st.rerun()
 
     elif ev["id"] == "campfire":
         with c1:
             if st.button("❤️ Descansar (+40% HP)", key="ev_camp_1"):
-                heal = int(ss.max_hp * 0.40)
-                ss.hp = min(ss.max_hp, ss.hp + heal)
+                heal = int(ss.max_hp * 0.40); ss.hp = min(ss.max_hp, ss.hp + heal)
                 log(f"🔥 Descanso na fogueira: +{heal} HP.", "level")
                 ss.active_event = None; st.rerun()
         with c2:
             if st.button("⚡ Meditar (100% Mana + 40% Despertar)", key="ev_camp_2"):
-                ss.mana = ss.max_mana
-                add_overdrive(40)
-                log("⚡ Meditação concluída: Mana cheia e Despertar carregado!", "magic")
+                ss.mana = ss.max_mana; add_overdrive(40)
+                log("⚡ Meditação: Mana cheia e Despertar carregado!", "magic")
                 ss.active_event = None; st.rerun()
 
     elif ev["id"] == "smith":
@@ -1305,13 +1838,12 @@ def render_event_card():
             if st.button("⚒️ Temperar Arma (+8 ATK por 75G)", key="ev_smith_1"):
                 if ss.gold >= 75:
                     ss.gold -= 75; ss.bonus_atk += 8
-                    log("⚒️ O ferreiro temperou sua lâmina (+8 ATK permanente)!", "loot")
+                    log("⚒️ Arma temperada (+8 ATK permanente)!", "loot")
                     ss.active_event = None; st.rerun()
                 else:
                     st.warning("Ouro insuficiente (precisa de 75G)!")
         with c2:
             if st.button("🚶 Recusar", key="ev_smith_2"):
-                log("Você seguiu seu caminho.", "")
                 ss.active_event = None; st.rerun()
 
 
@@ -1320,29 +1852,27 @@ def render_event_card():
 # ============================================================
 def render_combat():
     ss = st.session_state
-
     if ss.pending_relic_choices:
         render_relic_selector()
         return
-
     if ss.active_event:
         render_event_card()
         return
 
     lore = LORE_PER_FLOOR.get(ss.floor, "")
     if lore:
-        st.markdown(f'<div style="font-style:italic;font-size:.72rem;color:#7a6050;border-left:2px solid rgba(201,168,76,.25);padding-left:10px;margin-bottom:12px">{lore}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div style="font-size:.82rem;color:#9d8fb0;border-left:3px solid var(--crimson);padding-left:10px;margin-bottom:10px">{lore}</div>', unsafe_allow_html=True)
 
     prog = ss.kills / ss.kills_needed
     next_is_boss = (ss.kills == ss.kills_needed - 1) and not ss.enemy
     boss_hint = " · 🔥 CHEFE À FRENTE!" if next_is_boss else ""
     st.markdown(f"""
 <div style="margin-bottom:10px">
-  <div style="font-size:.66rem;color:#8a7060;letter-spacing:.08em;margin-bottom:4px">
-    PROGRESSO DO ANDAR — {ss.kills}/{ss.kills_needed} abates{boss_hint}
+  <div style="font-size:.76rem;font-weight:700;color:#b8a7c7;letter-spacing:.08em;margin-bottom:4px">
+    PROGRESSO DO ANDAR — {ss.kills}/{ss.kills_needed} ABATES{boss_hint}
   </div>
-  <div style="height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden">
-    <div style="width:{prog*100:.0f}%;height:100%;background:linear-gradient(90deg,#3a7a3a,#00ff88);border-radius:3px;transition:width .4s"></div>
+  <div class="bar-wrap" style="height:8px">
+    <div style="width:{prog*100:.0f}%;height:100%;background:linear-gradient(90deg,#00b894,#00ff88)"></div>
   </div>
 </div>""", unsafe_allow_html=True)
 
@@ -1350,15 +1880,14 @@ def render_combat():
         en = ss.enemy
         render_arena(en)
 
-        # Badges de status + postura + intenção
         pips = "🔶" * en["posture"] + "⚪" * (en["max_posture"] - en["posture"])
         chips = ""
-        if en.get("stunned"):                chips += '<span class="status-chip st-stun">⭐ ATORDOADO</span>'
-        if en["status"]["vulnerable"] > 0:   chips += f'<span class="status-chip st-vuln">💥 VULNERÁVEL {en["status"]["vulnerable"]}t</span>'
-        if en["status"]["bleed"] > 0:        chips += f'<span class="status-chip st-bleed">🩸 SANGRAMENTO {en["status"]["bleed"]}t</span>'
-        if en["status"]["burn"] > 0:         chips += f'<span class="status-chip st-burn">🔥 QUEIMADURA {en["status"]["burn"]}t</span>'
-        if en["status"]["poison"] > 0:       chips += f'<span class="status-chip st-poison">☠️ VENENO {en["status"]["poison"]}t</span>'
-        if en["status"]["shield"] > 0:       chips += '<span class="status-chip" style="border:1px solid #5dade2;color:#5dade2">🛡️ ESCUDO</span>'
+        if en.get("stunned"):              chips += '<span class="status-chip st-stun">⭐ ATORDOADO</span>'
+        if en["status"]["vulnerable"] > 0: chips += f'<span class="status-chip st-vuln">💥 VULNERÁVEL {en["status"]["vulnerable"]}t</span>'
+        if en["status"]["bleed"] > 0:      chips += f'<span class="status-chip st-bleed">🩸 SANGRAMENTO {en["status"]["bleed"]}t</span>'
+        if en["status"]["burn"] > 0:       chips += f'<span class="status-chip st-burn">🔥 QUEIMADURA {en["status"]["burn"]}t</span>'
+        if en["status"]["poison"] > 0:     chips += f'<span class="status-chip st-poison">☠️ VENENO {en["status"]["poison"]}t</span>'
+        if en["status"]["shield"] > 0:     chips += '<span class="status-chip" style="border-color:#00f0ff;color:#00f0ff">🛡️ ESCUDO</span>'
 
         boss_badge = '<span class="boss-tag">👑 BOSS FASE 2</span>' if en.get("phase2") else ('<span class="boss-tag">👑 CHEFE</span>' if en.get("is_boss") else "")
         intent = en["intent"]
@@ -1386,21 +1915,30 @@ def render_combat():
 
         b1, b2 = st.columns(2)
         with b1:
+            st.markdown('<div class="btn-atk">', unsafe_allow_html=True)
             if st.button("⚔️ ATACAR (+10 Mana)", key="btn_attack"):
                 execute_turn("attack")
+            st.markdown('</div>', unsafe_allow_html=True)
         with b2:
+            st.markdown('<div class="btn-skill">', unsafe_allow_html=True)
             if st.button(f"✨ {c['skill_name']} ({skill_cost} Mana)", key="btn_skill"):
                 execute_turn("skill")
+            st.markdown('</div>', unsafe_allow_html=True)
 
         b3, b4 = st.columns(2)
         with b3:
             parry_hint = " [PARRY!]" if (not en.get("stunned") and intent["type"] == "heavy") else ""
+            st.markdown('<div class="btn-def">', unsafe_allow_html=True)
             if st.button(f"🛡️ DEFENDER{parry_hint}", key="btn_defend"):
                 execute_turn("defend")
+            st.markdown('</div>', unsafe_allow_html=True)
         with b4:
             ult_label = f"⚡ {c['ult_name']} (PRONTA!)" if ult_ready else f"⚡ DESPERTAR ({ss.overdrive}%)"
+            wrap_cls = "btn-ult-ready" if ult_ready else ""
+            st.markdown(f'<div class="{wrap_cls}">', unsafe_allow_html=True)
             if st.button(ult_label, key="btn_ult", disabled=not ult_ready):
                 execute_turn("ultimate")
+            st.markdown('</div>', unsafe_allow_html=True)
 
         st.markdown(f'<div class="skill-hint">💡 <b>{c["skill_name"]}:</b> {c["skill_desc"]}</div>', unsafe_allow_html=True)
 
@@ -1410,7 +1948,8 @@ def render_combat():
         if st.button(btn_lbl, key="btn_explore"):
             if next_is_boss:
                 ss.enemy = spawn_enemy(ss.floor, is_boss=True)
-                ss.arena_banner = f"👑 CHEFE DO ANDAR {ss.floor}!"
+                ss.arena_impact = True
+                ss.arena_cutin = (f"CHEFE DO ANDAR {ss.floor}!", "強敵出現 · AMEAÇA EXTREMA", "#ff1e42")
                 log(f"👑 {ss.enemy['name']} bloqueia a escada para o próximo andar!", "ult")
             else:
                 roll = random.random()
@@ -1437,21 +1976,21 @@ def render_inventory():
     w_col = rarity_color(ss.weapon.get('rarity','comum'))
     a_col = rarity_color(ss.armor.get('rarity','comum'))
     st.markdown(f"""
-<div class="inv-item"><span style="font-size:1.2rem">⚔️</span>
+<div class="manga-card inv-item"><span style="font-size:1.3rem">⚔️</span>
   <div><div class="inv-name" style="color:{w_col}">{ss.weapon['name']}</div>
     <div class="inv-attr">+{ss.weapon['atk']} ATK · {ss.weapon.get('rarity','comum').upper()}</div></div></div>
-<div class="inv-item"><span style="font-size:1.2rem">🛡️</span>
+<div class="manga-card inv-item"><span style="font-size:1.3rem">🛡️</span>
   <div><div class="inv-name" style="color:{a_col}">{ss.armor['name']}</div>
     <div class="inv-attr">+{ss.armor['def']} DEF · {ss.armor.get('rarity','comum').upper()}</div></div></div>""", unsafe_allow_html=True)
 
     if ss.relics:
         st.markdown("<div class='section-hdr' style='margin-top:12px'>Relíquias Ativas</div>", unsafe_allow_html=True)
         for r in ss.relics:
-            st.markdown(f'<div class="inv-item rare"><span>{r["icon"]}</span><div><div class="inv-name">{r["name"]}</div><div class="inv-attr">{r["desc"]}</div></div></div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="manga-card rare inv-item"><span>{r["icon"]}</span><div><div class="inv-name">{r["name"]}</div><div class="inv-attr">{r["desc"]}</div></div></div>', unsafe_allow_html=True)
 
     st.markdown("<div class='section-hdr' style='margin-top:12px'>Mochila</div>", unsafe_allow_html=True)
     if not ss.inventory:
-        st.markdown('<div style="color:#5a4030;font-size:.78rem;padding:8px 0">— Mochila vazia —</div>', unsafe_allow_html=True)
+        st.markdown('<div style="color:#7a688a;font-size:.86rem;padding:8px 0">— Mochila vazia —</div>', unsafe_allow_html=True)
         return
 
     for i, item in enumerate(ss.inventory):
@@ -1461,10 +2000,10 @@ def render_inventory():
         icon = "⚔️" if item['type']=='weapon' else "🛡️"
         rare_c = "rare" if r in ('raro','lendário') else ""
         st.markdown(f"""
-<div class="inv-item {rare_c}"><span style="font-size:1.1rem">{icon}</span>
+<div class="manga-card {rare_c} inv-item"><span style="font-size:1.2rem">{icon}</span>
   <div style="flex:1"><div class="inv-name" style="color:{col}">{item['name']}</div>
     <div class="inv-attr">{attr} · {r.upper()}</div></div>
-  <div class="inv-val">⚖️ {item.get('value',0)}G</div></div>""", unsafe_allow_html=True)
+  <div class="price-tag">⚖️ {item.get('value',0)}G</div></div>""", unsafe_allow_html=True)
         c1, c2 = st.columns(2)
         with c1:
             if st.button("Equipar", key=f"equip_{i}"):
@@ -1503,13 +2042,13 @@ def render_market():
         attr = f"+{item['atk']} ATK" if item['type']=='weapon' else f"+{item['def']} DEF"
         icon = "⚔️" if item['type']=='weapon' else "🛡️"
         rare_c = "rare" if r in ('raro','lendário') else ""
-        badge = f'<span style="background:{col};color:#000;font-size:.58rem;padding:1px 6px;border-radius:8px;font-weight:700">{r.upper()}</span>' if r != "comum" else ""
+        badge = f'<span style="background:{col};color:#000;font-size:.66rem;padding:1px 7px;font-weight:700;margin-left:6px">{r.upper()}</span>' if r != "comum" else ""
         st.markdown(f"""
-<div class="mkt-item {rare_c}">
-  <div style="display:flex;justify-content:space-between;align-items:flex-start">
-    <div class="mkt-name" style="color:{col}">{icon} {item['name']} {badge}</div>
+<div class="manga-card {rare_c}">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div class="inv-name" style="color:{col}">{icon} {item['name']}{badge}</div>
     <div class="price-tag">💰 {item['price']}G</div>
-  </div><div class="mkt-sub">{attr}</div></div>""", unsafe_allow_html=True)
+  </div><div class="inv-attr" style="margin-top:4px">{attr}</div></div>""", unsafe_allow_html=True)
         if st.button(f"Comprar {item['name']}", key=f"buy_{i}"):
             if ss.gold >= item['price']:
                 ss.gold -= item['price']; ss.inventory.append(dict(item)); ss.market_stock.pop(i)
@@ -1525,9 +2064,9 @@ def render_log():
 
 def render_game():
     ss = st.session_state
-    st.markdown(f'<div class="floor-wrapper"><span class="floor-3d">⚔️ ANDAR {ss.floor} ⚔️</span></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="floor-wrapper"><div class="floor-badge"><span>⚔️ ANDAR {ss.floor}</span><span class="floor-jp-tag">第{ss.floor}階層</span></div></div>', unsafe_allow_html=True)
     render_hero_panel()
-    tab_c, tab_i, tab_m = st.tabs(["⚔️  COMBATE", "🎒  MOCHILA", "🛒  MERCADO"])
+    tab_c, tab_i, tab_m = st.tabs(["⚔️ COMBATE", "🎒 MOCHILA", "🛒 MERCADO"])
     with tab_c: render_combat()
     with tab_i: render_inventory()
     with tab_m: render_market()
@@ -1539,14 +2078,14 @@ def render_gameover():
     render_arena(None)
     st.markdown(f"""
 <div class="gameover-wrap">
-  <div class="gameover-title">Game Over</div>
-  <div style="color:#7a4040;font-size:.82rem;margin:8px 0 18px">O castelo devorou mais uma alma.</div>
+  <div class="gameover-title">DERROTA</div>
+  <div style="color:#a88da8;font-size:.92rem;margin:6px 0 14px">敗北 · O castelo devorou mais uma alma.</div>
   <div class="gameover-stats">
-    <div>🏰 Andar alcançado: <b style="color:var(--gold)">{ss.floor}</b></div>
-    <div>⚔️ Inimigos abatidos: <b style="color:var(--gold)">{ss.total_kills}</b></div>
-    <div>✨ Relíquias coletadas: <b style="color:var(--gold)">{len(ss.relics)}</b></div>
-    <div>💰 Ouro acumulado: <b style="color:var(--gold)">{ss.gold_earned}G</b></div>
-    <div>🧙 Classe: <b style="color:var(--gold)">{ss.hero_class}</b></div>
+    <div>🏰 Andar alcançado: <b style="color:var(--gold-lt)">{ss.floor}</b></div>
+    <div>⚔️ Inimigos abatidos: <b style="color:var(--gold-lt)">{ss.total_kills}</b></div>
+    <div>✨ Relíquias coletadas: <b style="color:var(--gold-lt)">{len(ss.relics)}</b></div>
+    <div>💰 Ouro acumulado: <b style="color:var(--gold-lt)">{ss.gold_earned}G</b></div>
+    <div>🧙 Classe: <b style="color:var(--gold-lt)">{ss.hero_class}</b></div>
   </div>
 </div>""", unsafe_allow_html=True)
     if st.button("🔄 RECOMEÇAR A JORNADA"):
@@ -1556,13 +2095,13 @@ def render_victory():
     ss = st.session_state
     st.markdown(f"""
 <div class="gameover-wrap">
-  <div style="font-family:'UnifrakturMaguntia',cursive;font-size:3.6rem;color:#c9a84c;text-shadow:0 0 30px rgba(201,168,76,.8)">Vitória!</div>
-  <div style="color:#8a7040;font-size:.82rem;margin:8px 0 18px">O Rei Eterno caiu. O castelo agora responde ao seu nome.</div>
-  <div class="gameover-stats">
-    <div>⚔️ Inimigos abatidos: <b style="color:var(--gold)">{ss.total_kills}</b></div>
-    <div>✨ Relíquias coletadas: <b style="color:var(--gold)">{len(ss.relics)}</b></div>
-    <div>💰 Ouro acumulado: <b style="color:var(--gold)">{ss.gold_earned}G</b></div>
-    <div>🧙 Classe: <b style="color:var(--gold)">{ss.hero_class}</b></div>
+  <div class="gameover-title" style="color:#f5c542;text-shadow:4px 4px 0 #000,0 0 28px rgba(245,197,66,.8)">VITÓRIA!</div>
+  <div style="color:#d4c094;font-size:.92rem;margin:6px 0 14px">完全制覇 · O Rei Eterno caiu. O castelo agora responde ao seu nome.</div>
+  <div class="gameover-stats" style="border-color:#f5c542">
+    <div>⚔️ Inimigos abatidos: <b style="color:var(--gold-lt)">{ss.total_kills}</b></div>
+    <div>✨ Relíquias coletadas: <b style="color:var(--gold-lt)">{len(ss.relics)}</b></div>
+    <div>💰 Ouro acumulado: <b style="color:var(--gold-lt)">{ss.gold_earned}G</b></div>
+    <div>🧙 Classe: <b style="color:var(--gold-lt)">{ss.hero_class}</b></div>
   </div>
 </div>""", unsafe_allow_html=True)
     if st.button("🏆 JOGAR NOVAMENTE"):
