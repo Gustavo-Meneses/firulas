@@ -1,9 +1,9 @@
 {
   "summary": {
-    "total_runs": 1,
+    "total_runs": 2,
     "victories": 1,
-    "defeats": 0,
-    "all_kills": 18,
+    "defeats": 1,
+    "all_kills": 28,
     "best_score": 54.0,
     "best_raw": 54
   },
@@ -14,9 +14,28 @@
       "wins": 1,
       "best_hits": 54,
       "best_adj": 54.0
+    },
+    "Assassino": {
+      "hero_class": "Assassino",
+      "runs": 1,
+      "wins": 0,
+      "best_hits": null,
+      "best_adj": null
     }
   },
   "recent_runs": [
+    {
+      "player_name": "Lutador Anônimo",
+      "hero_class": "Assassino",
+      "result": "defeat",
+      "floor_reached": 4,
+      "hits_used": 26,
+      "adjusted_hits": 24.7,
+      "total_kills": 10,
+      "gold_earned": 1550,
+      "relics_count": 3,
+      "created_at": "18/12/2026 03:23"
+    },
     {
       "player_name": "Nemesis Sadax",
       "hero_class": "Berserker",
