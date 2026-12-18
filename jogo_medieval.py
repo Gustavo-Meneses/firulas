@@ -18,7 +18,7 @@ init_db()
 
 
 # ============================================================
-# CSS GLOBAL — DARK SHONEN / MANGÁ BRUTAL
+# CSS GLOBAL — DARK SHONEN + CENÁRIOS EXTERNOS ASSOMBRADOS
 # ============================================================
 st.markdown("""
 <style>
@@ -33,21 +33,116 @@ st.markdown("""
 }
 
 html, body, [data-testid="stAppViewContainer"] {
-  background-color: #07050a !important;
+  background-color: #060409 !important;
   color: var(--text);
   font-family: 'Rajdhani', sans-serif;
 }
 
 [data-testid="stAppViewContainer"] {
   background-image:
-    radial-gradient(circle at 50% -10%, rgba(255, 30, 66, 0.24), transparent 55%),
-    radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    radial-gradient(circle at 50% -10%, rgba(255, 30, 66, 0.22), transparent 55%),
+    radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
   background-size: 100% 100%, 10px 10px;
 }
 
 #MainMenu, footer, header, [data-testid="stToolbar"],
 [data-testid="stDecoration"], [data-testid="stStatusWidget"] { display: none !important; }
-[data-testid="block-container"] { padding: 1rem 1rem 3rem; max-width: 840px; margin: auto; }
+
+[data-testid="block-container"] {
+  padding: 1rem 1rem 3rem;
+  max-width: 840px;
+  margin: auto;
+  position: relative;
+  z-index: 3;
+}
+
+/* ── CENÁRIOS EXTERNOS NAS LATERAIS (SOMENTE NOS NÍVEIS) ── */
+.castle-side-scene {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: calc((100vw - 850px) / 2);
+  min-width: 120px;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+.castle-side-left {
+  left: 0;
+  -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,1) 72%, rgba(0,0,0,0) 100%);
+  mask-image: linear-gradient(to right, rgba(0,0,0,1) 72%, rgba(0,0,0,0) 100%);
+}
+.castle-side-right {
+  right: 0;
+  -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,1) 72%, rgba(0,0,0,0) 100%);
+  mask-image: linear-gradient(to left, rgba(0,0,0,1) 72%, rgba(0,0,0,0) 100%);
+}
+.side-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+@media (max-width: 1120px) {
+  .castle-side-scene { display: none !important; }
+}
+
+/* Animações do cenário externo (nuvens, corvos, neblina, raios e olhos) */
+@keyframes cloud-drift-a {
+  0%   { transform: translateX(-160px); }
+  100% { transform: translateX(460px); }
+}
+@keyframes cloud-drift-b {
+  0%   { transform: translateX(440px); }
+  100% { transform: translateX(-180px); }
+}
+@keyframes crow-fly-a {
+  0%   { transform: translate(420px, 28px) scale(0.85); opacity: 0; }
+  12%  { opacity: 0.95; }
+  50%  { transform: translate(160px, -18px) scale(1.05); }
+  88%  { opacity: 0.95; }
+  100% { transform: translate(-90px, 14px) scale(0.9); opacity: 0; }
+}
+@keyframes crow-fly-b {
+  0%   { transform: translate(-80px, 18px) scaleX(-1) scale(0.75); opacity: 0; }
+  15%  { opacity: 0.9; }
+  55%  { transform: translate(190px, -24px) scaleX(-1) scale(0.95); }
+  88%  { opacity: 0.9; }
+  100% { transform: translate(430px, 8px) scaleX(-1) scale(0.8); opacity: 0; }
+}
+@keyframes wing-flap {
+  0%, 100% { transform: scaleY(1); }
+  50%      { transform: scaleY(0.32); }
+}
+@keyframes fog-pulse {
+  0%, 100% { transform: translateX(-14px); opacity: 0.45; }
+  50%      { transform: translateX(18px);  opacity: 0.78; }
+}
+@keyframes moon-breathe {
+  0%, 100% { opacity: 0.85; transform: scale(1); }
+  50%      { opacity: 1;    transform: scale(1.04); }
+}
+@keyframes storm-flash {
+  0%, 84%, 100% { opacity: 0; }
+  86%           { opacity: 0.42; }
+  88%           { opacity: 0.05; }
+  90%           { opacity: 0.65; }
+  93%           { opacity: 0; }
+}
+@keyframes eye-blink {
+  0%, 42%, 48%, 100% { opacity: 0.95; }
+  45%                { opacity: 0.08; }
+}
+
+.cloud-a   { animation: cloud-drift-a var(--cloud-spd, 28s) linear infinite; }
+.cloud-b   { animation: cloud-drift-b calc(var(--cloud-spd, 28s) * 1.35) linear infinite; }
+.cloud-c   { animation: cloud-drift-a calc(var(--cloud-spd, 28s) * 0.82) linear infinite -9s; }
+.fog-layer { animation: fog-pulse 9s ease-in-out infinite; }
+.moon-glow { transform-origin: center; animation: moon-breathe 5s ease-in-out infinite; }
+.bolt-flash { animation: storm-flash var(--bolt-spd, 6.5s) ease-in-out infinite; }
+.forest-eye { animation: eye-blink 4.2s ease-in-out infinite; }
+.crow-a    { animation: crow-fly-a var(--crow-spd, 11s) linear infinite; }
+.crow-b    { animation: crow-fly-b calc(var(--crow-spd, 11s) * 1.25) linear infinite; }
+.crow-wing { transform-box: fill-box; transform-origin: center; animation: wing-flap 0.42s ease-in-out infinite; }
 
 /* ── INPUTS & SELECTS ── */
 div[data-testid="stTextInput"] input {
@@ -152,6 +247,10 @@ div[data-testid="stButton"] > button:disabled {
   font-weight: 900; font-size: 1rem; letter-spacing: .14em; color: #fff;
 }
 .floor-jp-tag { color: var(--gold) !important; font-family: 'Noto Sans JP', sans-serif !important; font-size: .78rem !important; }
+.floor-zone-sub {
+  font-size: .74rem; color: #b5a3c4; letter-spacing: .2em;
+  text-transform: uppercase; margin-top: 4px;
+}
 
 /* ── RANKING & ESTATÍSTICAS NO MENU ── */
 .kpi-grid {
@@ -191,7 +290,7 @@ div[data-testid="stButton"] > button:disabled {
 
 /* ── HUD HERÓI ── */
 .hero-hud {
-  background: linear-gradient(135deg, #17101f 0%, #0d0912 100%);
+  background: linear-gradient(135deg, rgba(23,16,31,.94) 0%, rgba(13,9,18,.96) 100%);
   border: 2px solid #352445; border-left: 5px solid var(--crimson);
   padding: 14px 16px; margin-bottom: 12px; position: relative;
   box-shadow: 6px 6px 0 #000;
@@ -341,6 +440,78 @@ div[data-testid="stButton"] > button:disabled {
 
 
 # ============================================================
+# TEMAS PROGRESSIVOS POR ANDAR (EXTERIOR + INTERIOR DO CASTELO)
+# ============================================================
+FLOOR_THEMES = {
+    1: {
+        "zone": "Pátio das Sombras · Masmorra Inferior",
+        "sky_top": "#070b18", "sky_mid": "#11182c", "sky_bot": "#090a14",
+        "moon_core": "#e8eefc", "moon_edge": "#8fa3cc", "moon_glow": "rgba(180,205,255,0.45)",
+        "eclipse": False, "cloud_color": "#1a2238", "cloud_speed": "30s",
+        "fog_color": "rgba(120,145,190,0.22)",
+        "mountain_far": "#0d1221", "mountain_near": "#070912", "tree_color": "#05070e",
+        "crow_count": 3, "crow_speed": "13s", "crow_eyes": False, "forest_eyes": 0,
+        "lightning": False, "bolt_color": "#c9e2ff", "bolt_speed": "9s",
+        "wall_top": "#161926", "wall_bot": "#0a0b12", "brick_line": "rgba(255,255,255,0.06)",
+        "arch_fill": "#0d101a", "window_glow": "#28395e", "torch_core": "#ffd479",
+        "torch_halo": "rgba(255,155,55,0.45)", "floor_accent": "#9aa8c7",
+    },
+    2: {
+        "zone": "Cripta dos Lamentos · Galeria dos Ossos",
+        "sky_top": "#0d061a", "sky_mid": "#1f0e38", "sky_bot": "#0a0612",
+        "moon_core": "#e3ccff", "moon_edge": "#8a52cc", "moon_glow": "rgba(166,95,255,0.52)",
+        "eclipse": False, "cloud_color": "#261542", "cloud_speed": "24s",
+        "fog_color": "rgba(138,70,210,0.28)",
+        "mountain_far": "#150b26", "mountain_near": "#0b0614", "tree_color": "#07030d",
+        "crow_count": 4, "crow_speed": "11s", "crow_eyes": False, "forest_eyes": 2,
+        "lightning": False, "bolt_color": "#d7a8ff", "bolt_speed": "8s",
+        "wall_top": "#1c112b", "wall_bot": "#0a0612", "brick_line": "rgba(200,150,255,0.07)",
+        "arch_fill": "#10091c", "window_glow": "#3c1c66", "torch_core": "#c77dff",
+        "torch_halo": "rgba(175,80,255,0.5)", "floor_accent": "#b84dff",
+    },
+    3: {
+        "zone": "Salão Rubro · Catedral Profanada",
+        "sky_top": "#1a050c", "sky_mid": "#3b0a17", "sky_bot": "#120408",
+        "moon_core": "#ff9e9e", "moon_edge": "#d91636", "moon_glow": "rgba(255,40,70,0.62)",
+        "eclipse": False, "cloud_color": "#3d121d", "cloud_speed": "18s",
+        "fog_color": "rgba(200,30,55,0.30)",
+        "mountain_far": "#220911", "mountain_near": "#120408", "tree_color": "#0a0205",
+        "crow_count": 5, "crow_speed": "9s", "crow_eyes": True, "forest_eyes": 4,
+        "lightning": True, "bolt_color": "#ff99aa", "bolt_speed": "7s",
+        "wall_top": "#2b0b15", "wall_bot": "#0d0407", "brick_line": "rgba(255,110,130,0.08)",
+        "arch_fill": "#17060b", "window_glow": "#660e23", "torch_core": "#ff5252",
+        "torch_halo": "rgba(255,35,60,0.55)", "floor_accent": "#ff1e42",
+    },
+    4: {
+        "zone": "Torre da Fornalha · Abismo Flamejante",
+        "sky_top": "#1c0402", "sky_mid": "#4a1005", "sky_bot": "#140402",
+        "moon_core": "#ff7a33", "moon_edge": "#b80014", "moon_glow": "rgba(255,85,20,0.72)",
+        "eclipse": False, "cloud_color": "#45140a", "cloud_speed": "14s",
+        "fog_color": "rgba(255,75,20,0.34)",
+        "mountain_far": "#260904", "mountain_near": "#140402", "tree_color": "#0a0201",
+        "crow_count": 6, "crow_speed": "7.5s", "crow_eyes": True, "forest_eyes": 6,
+        "lightning": True, "bolt_color": "#ffcc66", "bolt_speed": "5s",
+        "wall_top": "#300c06", "wall_bot": "#100402", "brick_line": "rgba(255,140,60,0.10)",
+        "arch_fill": "#190603", "window_glow": "#7a1f05", "torch_core": "#ff9100",
+        "torch_halo": "rgba(255,100,0,0.62)", "floor_accent": "#ff6d00",
+    },
+    5: {
+        "zone": "Pináculo do Eclipse · Trono do Rei Eterno",
+        "sky_top": "#070005", "sky_mid": "#2b0014", "sky_bot": "#0a0006",
+        "moon_core": "#050206", "moon_edge": "#ff0a37", "moon_glow": "rgba(255,10,55,0.88)",
+        "eclipse": True, "cloud_color": "#2b0614", "cloud_speed": "10s",
+        "fog_color": "rgba(255,10,60,0.38)",
+        "mountain_far": "#17030a", "mountain_near": "#0a0105", "tree_color": "#040002",
+        "crow_count": 7, "crow_speed": "6.2s", "crow_eyes": True, "forest_eyes": 8,
+        "lightning": True, "bolt_color": "#ff335c", "bolt_speed": "3.8s",
+        "wall_top": "#1f020d", "wall_bot": "#050105", "brick_line": "rgba(255,30,70,0.12)",
+        "arch_fill": "#110108", "window_glow": "#8a0022", "torch_core": "#ff1e42",
+        "torch_halo": "rgba(255,0,60,0.72)", "floor_accent": "#ff1e42",
+    },
+}
+
+
+# ============================================================
 # CONSTANTES DE CLASSES (COM FATOR DE BALANCEAMENTO DO RANKING)
 # ============================================================
 CLASSES = {
@@ -452,11 +623,11 @@ MARKET_POOL = {
 }
 
 LORE_PER_FLOOR = {
-    1: "O portão rangeu ao fechar atrás de você. O cheiro de ferro e sangue seco anuncia a arena.",
-    2: "As tochas oscilam em violeta. Nas paredes, marcas de socos e lâminas na pedra maciça.",
-    3: "Inscrição na rocha: 'Aqui não sobrevivem heróis — apenas os mais fortes da terra.'",
-    4: "A pressão do ar dobra o joelho dos fracos. Uma aura esmagadora desce do salão superior.",
-    5: "Topo da torre. Sob a Lua de Sangue, o Trono Eterno aguarda o vencedor do combate final.",
+    1: "O portão rangeu ao fechar atrás de você. O cheiro de ferro e pedra úmida anuncia o primeiro nível.",
+    2: "As tochas queimam em violeta. Nas paredes da cripta, unhas rasgaram a rocha em desespero.",
+    3: "A lua lá fora sangra. Vitrais quebrados refletem sombras que se movem antes dos monstros.",
+    4: "Fendas incandescentes cortam o salão. Lá fora, tempestades e corvos cercam a torre maldita.",
+    5: "Topo do castelo. O eclipse total engoliu o céu — o Trono Eterno espera o último sobrevivente.",
 }
 
 RARITY_COLORS = {
@@ -521,7 +692,6 @@ input[type=range] { width: 72px; accent-color: #ff1e42; cursor: pointer; }
   </div>
 </div>
 
-<!-- Motor musical isolado: injetado no window.parent para sobreviver aos reruns -->
 <script type="text/plain" id="bgm-engine-src">
 (function() {
   if (window.__DC_BGM && window.__DC_BGM.stop) {
@@ -530,14 +700,8 @@ input[type=range] { width: 72px; accent-color: #ff1e42; cursor: pointer; }
   if (window.__DC_BGM_V2) return;
 
   window.__DC_BGM_V2 = {
-    ctx: null,
-    master: null,
-    noiseBuf: null,
-    playing: false,
-    mode: 'menu',
-    step: 0,
-    timer: null,
-    volume: 0.45,
+    ctx: null, master: null, noiseBuf: null, playing: false,
+    mode: 'menu', step: 0, timer: null, volume: 0.45,
 
     midiToHz(m) { return 440 * Math.pow(2, (m - 69) / 12); },
 
@@ -548,7 +712,6 @@ input[type=range] { width: 72px; accent-color: #ff1e42; cursor: pointer; }
         this.master = this.ctx.createGain();
         this.master.gain.value = this.volume * 0.32;
         this.master.connect(this.ctx.destination);
-
         const sr = this.ctx.sampleRate;
         this.noiseBuf = this.ctx.createBuffer(1, sr * 0.4, sr);
         const d = this.noiseBuf.getChannelData(0);
@@ -618,8 +781,7 @@ input[type=range] { width: 72px; accent-color: #ff1e42; cursor: pointer; }
         if (s % 8 === 0) this.kick(t, false);
         this.synthNote(t, bass[s], 0.42, 'sawtooth', 520, 0.22);
         this.synthNote(t, arp[s],  0.22, 'triangle', 1800, 0.13);
-      }
-      else if (m === 'battle') {
+      } else if (m === 'battle') {
         const bass = [38,38,50,38, 38,38,41,43, 34,34,46,34, 36,36,48,36, 38,38,50,38, 41,41,43,41, 34,34,36,36, 33,33,45,33];
         const lead = [62,0,65,67, 69,0,74,0, 72,70,69,67, 65,0,67,69, 62,0,65,67, 69,0,70,72, 74,0,72,70, 69,0,67,65];
         if ([0,6,8,14,16,22,24,30].includes(s)) this.kick(t, false);
@@ -627,8 +789,7 @@ input[type=range] { width: 72px; accent-color: #ff1e42; cursor: pointer; }
         if (s % 2 === 0) this.hat(t, s % 4 === 2 ? 0.11 : 0.05);
         this.synthNote(t, bass[s], 0.14, 'sawtooth', 760, 0.24);
         this.synthNote(t, lead[s], 0.20, 'square',   2400, 0.12);
-      }
-      else if (m === 'boss') {
+      } else if (m === 'boss') {
         const bass = [38,38,39,38, 38,44,38,39, 34,34,35,34, 33,33,39,38, 38,38,50,38, 39,39,51,39, 43,43,41,41, 39,38,33,38];
         const lead = [74,0,75,74, 70,69,66,69, 70,0,74,75, 77,75,74,0, 74,75,74,70, 69,66,69,70, 74,75,78,75, 74,70,69,66];
         if ([0,3,6,8,10,14,16,19,22,24,26,30].includes(s)) this.kick(t, true);
@@ -636,8 +797,7 @@ input[type=range] { width: 72px; accent-color: #ff1e42; cursor: pointer; }
         this.hat(t, s % 2 === 0 ? 0.12 : 0.06);
         this.synthNote(t, bass[s], 0.12, 'sawtooth', 980, 0.28);
         this.synthNote(t, lead[s], 0.16, 'sawtooth', 3200, 0.14);
-      }
-      else if (m === 'victory') {
+      } else if (m === 'victory') {
         const bass = [38,0,45,0, 43,0,45,0, 42,0,45,0, 43,0,45,0, 38,0,45,0, 43,0,47,0, 45,0,43,0, 38,0,0,0];
         const lead = [62,66,69,74, 0,71,69,66, 67,71,74,76, 0,74,71,69, 62,66,69,74, 76,74,71,69, 71,74,76,78, 74,0,0,0];
         if (s % 4 === 0) this.kick(t, false);
@@ -645,7 +805,6 @@ input[type=range] { width: 72px; accent-color: #ff1e42; cursor: pointer; }
         this.synthNote(t, bass[s], 0.26, 'triangle', 900, 0.24);
         this.synthNote(t, lead[s], 0.24, 'triangle', 2800, 0.15);
       }
-
       this.step = (this.step + 1) % 32;
     },
 
@@ -704,13 +863,9 @@ try {
       HOST.document.head.appendChild(s);
     }
   }
-} catch (e) {
-  HOST = window;
-}
+} catch (e) { HOST = window; }
 
-if (!HOST.__DC_BGM_V2) {
-  (new Function(engineSrc))();
-}
+if (!HOST.__DC_BGM_V2) { (new Function(engineSrc))(); }
 
 const BGM = HOST.__DC_BGM_V2;
 const bgmBtn = document.getElementById('bgmBtn');
@@ -741,12 +896,9 @@ function syncUI() {
 
 function toggleBgm() {
   if (BGM.playing) {
-    BGM.stop();
-    localStorage.setItem('dc_bgm', '0');
+    BGM.stop(); localStorage.setItem('dc_bgm', '0');
   } else {
-    BGM.setMode(TARGET_MODE);
-    BGM.start();
-    localStorage.setItem('dc_bgm', '1');
+    BGM.setMode(TARGET_MODE); BGM.start(); localStorage.setItem('dc_bgm', '1');
   }
   syncUI();
 }
@@ -782,6 +934,215 @@ def render_audio_bar():
 
     html = BGM_BAR_HTML.replace("__BGM_MODE__", mode).replace("__MODE_LABEL__", label)
     components.html(html, height=52, scrolling=False)
+
+# === FIM DA PARTE 1/3 ===
+
+# ============================================================
+# CENÁRIOS EXTERNOS ASSOMBRADOS NAS LATERAIS (SOMENTE NOS NÍVEIS)
+# ============================================================
+def _build_left_side_svg(floor: int, t: dict) -> str:
+    # Estrelas (andares 1-2) ou cinzas/brasas sombrias (andares 3-5)
+    star_col = "#d7e3ff" if floor <= 2 else ("#ff6b81" if floor >= 4 else "#b894ff")
+    stars_coords = [(42, 68, 1.4), (96, 44, 1.8), (155, 86, 1.2), (240, 58, 1.6),
+                    (310, 92, 1.3), (74, 152, 1.1), (288, 165, 1.5), (195, 130, 1.2)]
+    stars_svg = "".join(
+        f'<circle cx="{x}" cy="{y}" r="{r}" fill="{star_col}" opacity="0.65"/>'
+        for x, y, r in stars_coords
+    )
+
+    # Lua normal (andares 1-4) ou Eclipse Total sangrento (andar 5)
+    if t["eclipse"]:
+        moon_svg = (
+            f'<g class="moon-glow">'
+            f'<circle cx="155" cy="215" r="96" fill="url(#moon-halo-l)"/>'
+            f'<circle cx="155" cy="215" r="64" fill="#ff0a37"/>'
+            f'<circle cx="155" cy="215" r="56" fill="#050106" stroke="#ff5c7a" stroke-width="2.5"/>'
+            f'<path d="M155,112 L159,152 M155,278 L151,318 M54,215 L92,211 M218,215 L258,219" '
+            f'stroke="#ff1e42" stroke-width="2" opacity="0.65"/>'
+            f'</g>'
+        )
+    else:
+        moon_svg = (
+            f'<g class="moon-glow">'
+            f'<circle cx="155" cy="215" r="102" fill="url(#moon-halo-l)"/>'
+            f'<circle cx="155" cy="215" r="60" fill="url(#moon-body-l)"/>'
+            f'<circle cx="136" cy="198" r="11" fill="#000" opacity="0.12"/>'
+            f'<circle cx="174" cy="226" r="16" fill="#000" opacity="0.10"/>'
+            f'<circle cx="148" cy="244" r="8" fill="#000" opacity="0.13"/>'
+            f'</g>'
+        )
+
+    # Relâmpagos a partir do Andar 3
+    bolt_svg = ""
+    if t["lightning"]:
+        bolt_svg = (
+            f'<g class="bolt-flash">'
+            f'<rect x="0" y="0" width="360" height="900" fill="{t["bolt_color"]}" opacity="0.16"/>'
+            f'<polyline points="235,0 212,92 238,108 195,226 218,242 178,360" '
+            f'fill="none" stroke="{t["bolt_color"]}" stroke-width="3.2" stroke-linejoin="round"/>'
+            f'<polyline points="212,92 184,148" fill="none" stroke="{t["bolt_color"]}" stroke-width="1.6"/>'
+            f'</g>'
+        )
+
+    # Nuvens sombrias passando pela lua
+    clouds_svg = (
+        f'<g class="cloud-a" opacity="0.82">'
+        f'<path d="M-40,192 Q15,152 72,174 Q118,140 176,172 Q226,158 258,196 Q204,212 126,208 Q36,214 -40,192 Z" fill="{t["cloud_color"]}"/>'
+        f'</g>'
+        f'<g class="cloud-b" opacity="0.72">'
+        f'<path d="M-20,272 Q42,232 108,254 Q165,222 224,258 Q276,246 310,282 Q232,298 134,292 Q32,296 -20,272 Z" fill="{t["cloud_color"]}"/>'
+        f'</g>'
+        f'<g class="cloud-c" opacity="0.58">'
+        f'<path d="M-50,355 Q20,322 86,342 Q144,316 205,346 Q256,336 286,368 Q190,382 88,376 Q8,380 -50,355 Z" fill="{t["cloud_color"]}"/>'
+        f'</g>'
+    )
+
+    # Silhueta distante de torre gótica + galhos secos na base esquerda
+    base_sil = (
+        f'<path d="M0,700 L48,660 L56,570 L68,530 L80,570 L88,655 L145,690 L220,735 L360,790 L360,900 L0,900 Z" '
+        f'fill="{t["mountain_near"]}"/>'
+        f'<path d="M18,745 L24,635 M24,685 L52,658 M24,660 L4,625 M295,820 L282,730 M286,765 L316,742" '
+        f'stroke="{t["tree_color"]}" stroke-width="5" stroke-linecap="round"/>'
+    )
+
+    return (
+        f'<svg viewBox="0 0 360 900" preserveAspectRatio="xMidYMid slice" class="side-svg">'
+        f'<defs>'
+        f'<linearGradient id="sky-l" x1="0%" y1="0%" x2="0%" y2="100%">'
+        f'<stop offset="0%" stop-color="{t["sky_top"]}"/>'
+        f'<stop offset="55%" stop-color="{t["sky_mid"]}"/>'
+        f'<stop offset="100%" stop-color="{t["sky_bot"]}"/>'
+        f'</linearGradient>'
+        f'<radialGradient id="moon-body-l" cx="35%" cy="35%" r="65%">'
+        f'<stop offset="0%" stop-color="{t["moon_core"]}"/>'
+        f'<stop offset="100%" stop-color="{t["moon_edge"]}"/>'
+        f'</radialGradient>'
+        f'<radialGradient id="moon-halo-l" cx="50%" cy="50%" r="50%">'
+        f'<stop offset="0%" stop-color="{t["moon_glow"]}"/>'
+        f'<stop offset="100%" stop-color="rgba(0,0,0,0)"/>'
+        f'</radialGradient>'
+        f'<linearGradient id="fog-l" x1="0%" y1="0%" x2="0%" y2="100%">'
+        f'<stop offset="0%" stop-color="rgba(0,0,0,0)"/>'
+        f'<stop offset="55%" stop-color="{t["fog_color"]}"/>'
+        f'<stop offset="100%" stop-color="rgba(5,3,8,0.92)"/>'
+        f'</linearGradient>'
+        f'</defs>'
+        f'<rect width="360" height="900" fill="url(#sky-l)"/>'
+        f'{stars_svg}{moon_svg}{bolt_svg}{clouds_svg}{base_sil}'
+        f'<rect class="fog-layer" x="-30" y="610" width="420" height="290" fill="url(#fog-l)"/>'
+        f'</svg>'
+    )
+
+
+def _build_right_side_svg(floor: int, t: dict) -> str:
+    # Relâmpagos no topo da montanha a partir do Andar 3
+    bolt_svg = ""
+    if t["lightning"]:
+        bolt_svg = (
+            f'<g class="bolt-flash" style="animation-delay:1.8s">'
+            f'<rect x="0" y="0" width="360" height="900" fill="{t["bolt_color"]}" opacity="0.14"/>'
+            f'<polyline points="175,0 198,84 176,102 214,218 196,232 225,335" '
+            f'fill="none" stroke="{t["bolt_color"]}" stroke-width="2.8" stroke-linejoin="round"/>'
+            f'</g>'
+        )
+
+    # Corvos voando no topo da montanha (mais corvos e mais rápidos a cada andar)
+    crow_specs = [
+        ("crow-a", 150, 0.0, 1.05),
+        ("crow-b", 198, -2.4, 0.85),
+        ("crow-a", 242, -5.1, 0.92),
+        ("crow-b", 122, -6.8, 0.78),
+        ("crow-a", 285, -3.3, 0.88),
+        ("crow-b", 174, -8.2, 0.96),
+        ("crow-a", 218, -1.6, 0.80),
+    ]
+    crows_svg = ""
+    for cls, cy, delay, sc in crow_specs[:t["crow_count"]]:
+        eye_dot = '<circle cx="-11" cy="2" r="1.4" fill="#ff1e42"/>' if t["crow_eyes"] else ""
+        crows_svg += (
+            f'<g class="{cls}" style="animation-delay:{delay}s">'
+            f'<g transform="translate(0,{cy}) scale({sc})">'
+            f'<g class="crow-wing">'
+            f'<path d="M-16,4 Q-8,-8 0,2 Q8,-8 16,4 Q8,-1 0,6 Q-8,-1 -16,4 Z" fill="#040207" stroke="#28182e" stroke-width="0.8"/>'
+            f'{eye_dot}'
+            f'</g></g></g>'
+        )
+
+    # Montanha recortada + floresta densa de pinheiros sombrios
+    mountains_svg = (
+        f'<path d="M0,560 L75,415 L140,468 L228,310 L308,430 L360,368 L360,900 L0,900 Z" fill="{t["mountain_far"]}"/>'
+        f'<path d="M0,625 L55,548 L112,592 L196,422 L272,535 L330,478 L360,520 L360,900 L0,900 Z" fill="{t["mountain_near"]}"/>'
+    )
+
+    trees = [
+        (22, 650, 1.0), (58, 615, 1.15), (96, 640, 0.95), (138, 565, 1.25),
+        (178, 530, 1.35), (222, 575, 1.20), (264, 595, 1.10), (305, 560, 1.30), (344, 600, 1.15),
+        (40, 740, 1.35), (105, 720, 1.45), (170, 710, 1.50), (240, 725, 1.40), (312, 715, 1.45),
+    ]
+    forest_svg = ""
+    for tx, ty, sc in trees:
+        forest_svg += (
+            f'<g transform="translate({tx},{ty}) scale({sc})">'
+            f'<polygon points="0,-58 -22,-10 -10,-12 -28,28 -12,26 -32,70 32,70 12,26 28,28 10,-12 22,-10" '
+            f'fill="{t["tree_color"]}"/>'
+            f'</g>'
+        )
+
+    # Olhos brilhando dentro da floresta nos andares mais altos
+    eye_spots = [
+        (68, 728), (208, 695), (288, 742), (132, 780),
+        (252, 805), (92, 835), (318, 815), (176, 845),
+    ]
+    eye_col = "#c77dff" if floor == 2 else ("#ff1e42" if floor != 4 else "#ff9100")
+    eyes_svg = ""
+    for idx, (ex, ey) in enumerate(eye_spots[:t["forest_eyes"]]):
+        eyes_svg += (
+            f'<g class="forest-eye" style="animation-delay:{idx * 0.7:.1f}s">'
+            f'<circle cx="{ex}" cy="{ey}" r="2.2" fill="{eye_col}"/>'
+            f'<circle cx="{ex + 8}" cy="{ey}" r="2.2" fill="{eye_col}"/>'
+            f'</g>'
+        )
+
+    return (
+        f'<svg viewBox="0 0 360 900" preserveAspectRatio="xMidYMid slice" class="side-svg">'
+        f'<defs>'
+        f'<linearGradient id="sky-r" x1="0%" y1="0%" x2="0%" y2="100%">'
+        f'<stop offset="0%" stop-color="{t["sky_top"]}"/>'
+        f'<stop offset="55%" stop-color="{t["sky_mid"]}"/>'
+        f'<stop offset="100%" stop-color="{t["sky_bot"]}"/>'
+        f'</linearGradient>'
+        f'<linearGradient id="fog-r" x1="0%" y1="0%" x2="0%" y2="100%">'
+        f'<stop offset="0%" stop-color="rgba(0,0,0,0)"/>'
+        f'<stop offset="52%" stop-color="{t["fog_color"]}"/>'
+        f'<stop offset="100%" stop-color="rgba(5,3,8,0.94)"/>'
+        f'</linearGradient>'
+        f'</defs>'
+        f'<rect width="360" height="900" fill="url(#sky-r)"/>'
+        f'<g class="cloud-b" opacity="0.52">'
+        f'<path d="M-30,130 Q45,95 118,118 Q185,88 250,122 Q305,112 340,142 Q220,158 110,150 Q20,154 -30,130 Z" fill="{t["cloud_color"]}"/>'
+        f'</g>'
+        f'{bolt_svg}{mountains_svg}{forest_svg}{eyes_svg}{crows_svg}'
+        f'<rect class="fog-layer" x="-30" y="640" width="420" height="260" fill="url(#fog-r)"/>'
+        f'</svg>'
+    )
+
+
+def render_side_scenery(floor: int):
+    """Renderiza o exterior assombrado do castelo nas laterais (somente durante os níveis)."""
+    fl = max(1, min(5, floor))
+    t = FLOOR_THEMES[fl]
+    vars_style = (
+        f'--cloud-spd:{t["cloud_speed"]};'
+        f'--bolt-spd:{t["bolt_speed"]};'
+        f'--crow-spd:{t["crow_speed"]};'
+    )
+    left_svg = _build_left_side_svg(fl, t)
+    right_svg = _build_right_side_svg(fl, t)
+    st.markdown(
+        f'<div class="castle-side-scene castle-side-left" style="{vars_style}">{left_svg}</div>'
+        f'<div class="castle-side-scene castle-side-right" style="{vars_style}">{right_svg}</div>',
+        unsafe_allow_html=True,
+    )
 
 
 # ============================================================
@@ -1439,6 +1800,7 @@ def execute_turn(action: str):
 
     st.rerun()
 
+# === FIM DA PARTE 2/3 ===
 
 # ============================================================
 # SPRITES ESTILO BAKI (ANATOMIA EXAGERADA + HACHURAS + VEIAS)
@@ -1645,7 +2007,176 @@ def _enemy_svg(enemy_name: str) -> str:
 
 
 # ============================================================
-# ARENA ANIME + ENGINE DE SFX DE LUTA DE ANIME
+# INTERIOR DO CASTELO ASSOMBRADO POR ANDAR (FUNDO DA ARENA)
+# ============================================================
+def _build_castle_interior_svg(floor: int, t: dict) -> str:
+    fl = max(1, min(5, floor))
+
+    # Blocos de pedra gótica + arcos laterais + chão de lajotas em perspectiva
+    base_arch = (
+        f'<rect width="780" height="286" fill="url(#castle-wall)"/>'
+        f'<rect width="780" height="236" fill="url(#stone-bricks)" opacity="0.85"/>'
+        # Colunas laterais de pedra maciça
+        f'<rect x="18" y="0" width="44" height="236" fill="{t["arch_fill"]}" stroke="#050408" stroke-width="2.5"/>'
+        f'<rect x="718" y="0" width="44" height="236" fill="{t["arch_fill"]}" stroke="#050408" stroke-width="2.5"/>'
+        f'<rect x="12" y="218" width="56" height="18" fill="#18131f" stroke="#050408" stroke-width="2"/>'
+        f'<rect x="712" y="218" width="56" height="18" fill="#18131f" stroke="#050408" stroke-width="2"/>'
+        # Arcos góticos secundários
+        f'<path d="M98,236 L98,108 Q145,58 192,108 L192,236 Z" fill="{t["arch_fill"]}" stroke="#050408" stroke-width="2.5" opacity="0.92"/>'
+        f'<path d="M588,236 L588,108 Q635,58 682,108 L682,236 Z" fill="{t["arch_fill"]}" stroke="#050408" stroke-width="2.5" opacity="0.92"/>'
+    )
+
+    # Tochas animadas nas colunas (cor muda por andar)
+    torches = ""
+    for tx in (68, 712):
+        torches += (
+            f'<g class="torch-grp">'
+            f'<circle cx="{tx}" cy="116" r="46" fill="url(#torch-halo-g)" class="torch-flicker"/>'
+            f'<rect x="{tx-4}" y="122" width="8" height="24" fill="#3a2820" stroke="#050408" stroke-width="1.8"/>'
+            f'<path d="M{tx-8},124 L{tx+8},124 L{tx+5},132 L{tx-5},132 Z" fill="#52465c" stroke="#050408" stroke-width="1.5"/>'
+            f'<path d="M{tx},92 Q{tx+11},108 {tx},124 Q{tx-11},108 {tx},92 Z" fill="{t["torch_core"]}" class="torch-flicker"/>'
+            f'<path d="M{tx},102 Q{tx+5},112 {tx},122 Q{tx-5},112 {tx},102 Z" fill="#ffffff" opacity="0.85" class="torch-flicker"/>'
+            f'</g>'
+        )
+
+    # Elementos exclusivos de cada andar (terror progressivo)
+    centerpiece = ""
+    if fl == 1:
+        # ANDAR 1: Masmorra úmida com janela gradeada, lua pálida e correntes penduradas
+        centerpiece = (
+            f'<path d="M312,236 L312,92 Q390,26 468,92 L468,236 Z" fill="{t["window_glow"]}" stroke="#050408" stroke-width="3.5"/>'
+            f'<circle cx="390" cy="96" r="30" fill="{t["moon_core"]}" opacity="0.72"/>'
+            f'<g stroke="#08070d" stroke-width="4">'
+            f'<line x1="340" y1="62" x2="340" y2="236"/><line x1="373" y1="48" x2="373" y2="236"/>'
+            f'<line x1="407" y1="48" x2="407" y2="236"/><line x1="440" y1="62" x2="440" y2="236"/>'
+            f'<line x1="312" y1="120" x2="468" y2="120"/><line x1="312" y1="175" x2="468" y2="175"/>'
+            f'</g>'
+            # Correntes balançando
+            f'<g class="chain-sway" stroke="#2c3242" stroke-width="3" fill="none">'
+            f'<path d="M238,0 L238,95"/><circle cx="238" cy="104" r="9"/>'
+            f'<path d="M542,0 L542,78"/><circle cx="542" cy="87" r="9"/>'
+            f'</g>'
+        )
+
+    elif fl == 2:
+        # ANDAR 2: Cripta dos Ossos com nichos de crânios, teias e luz espectral violeta
+        skulls = ""
+        for sx, sy in ((130, 152), (160, 152), (145, 182), (620, 152), (650, 152), (635, 182)):
+            skulls += (
+                f'<g opacity="0.72"><circle cx="{sx}" cy="{sy}" r="8" fill="#c9bfcf" stroke="#050408" stroke-width="1.6"/>'
+                f'<circle cx="{sx-3}" cy="{sy}" r="1.8" fill="#180828"/>'
+                f'<circle cx="{sx+3}" cy="{sy}" r="1.8" fill="#180828"/></g>'
+            )
+        centerpiece = (
+            f'<path d="M298,236 L298,86 Q390,18 482,86 L482,236 Z" fill="{t["window_glow"]}" stroke="#050408" stroke-width="3.5"/>'
+            f'<circle cx="390" cy="96" r="36" fill="none" stroke="#c77dff" stroke-width="2" stroke-dasharray="6 4" opacity="0.65"/>'
+            f'<path d="M390,46 L390,236 M325,112 L455,112 M302,168 L478,168" stroke="#0a0612" stroke-width="3.5"/>'
+            # Teias de aranha nos cantos do arco
+            f'<path d="M98,108 Q128,125 148,88 M98,132 Q132,140 162,96 M682,108 Q652,125 632,88" stroke="#8a74a8" stroke-width="1.2" fill="none" opacity="0.45"/>'
+            f'{skulls}'
+            f'<g class="chain-sway" stroke="#473363" stroke-width="3" fill="none">'
+            f'<path d="M245,0 L245,112"/><path d="M535,0 L535,102"/>'
+            f'</g>'
+        )
+
+    elif fl == 3:
+        # ANDAR 3: Catedral Profanada com rosácea rubra, vitrais estilhaçados e estandartes rasgados
+        centerpiece = (
+            f'<path d="M290,236 L290,82 Q390,12 490,82 L490,236 Z" fill="{t["window_glow"]}" stroke="#050408" stroke-width="4"/>'
+            f'<circle cx="390" cy="98" r="44" fill="#990d2a" stroke="#050408" stroke-width="3.5" class="glow-pulse"/>'
+            f'<circle cx="390" cy="98" r="24" fill="#ff1e42" stroke="#050408" stroke-width="2.5" opacity="0.75"/>'
+            f'<g stroke="#080408" stroke-width="3">'
+            f'<line x1="390" y1="42" x2="390" y2="236"/><line x1="336" y1="98" x2="444" y2="98"/>'
+            f'<line x1="352" y1="60" x2="428" y2="136"/><line x1="428" y1="60" x2="352" y2="136"/>'
+            f'</g>'
+            # Estandartes rasgados de guerra
+            f'<polygon points="122,74 168,74 164,195 145,168 126,198" fill="#6b0018" stroke="#050408" stroke-width="2.5"/>'
+            f'<polygon points="612,74 658,74 654,198 635,170 616,195" fill="#6b0018" stroke="#050408" stroke-width="2.5"/>'
+            # Relâmpago cruzando o vitral
+            f'<polyline points="370,48 394,88 378,104 412,162" fill="none" stroke="#ff99aa" stroke-width="2.5" class="window-flash"/>'
+        )
+
+    elif fl == 4:
+        # ANDAR 4: Torre da Fornalha — paredes rachadas com lava incandescente, grades e brasas
+        embers = "".join(
+            f'<circle cx="{ex}" cy="{ey}" r="2.2" fill="#ffb300" class="ember-rise" style="animation-delay:{d}s"/>'
+            for ex, ey, d in ((165, 220, 0.0), (260, 210, 0.8), (360, 225, 1.5), (455, 215, 0.4), (565, 222, 1.1), (640, 212, 1.9))
+        )
+        centerpiece = (
+            f'<path d="M286,236 L286,78 Q390,10 494,78 L494,236 Z" fill="{t["window_glow"]}" stroke="#050408" stroke-width="4"/>'
+            f'<circle cx="390" cy="104" r="46" fill="#ff5500" opacity="0.55" class="glow-pulse"/>'
+            # Rachaduras incandescentes nas paredes
+            f'<g stroke="#ff6d00" stroke-width="2.8" fill="none" class="glow-pulse">'
+            f'<polyline points="118,18 142,68 128,118 156,174 140,236"/>'
+            f'<polyline points="662,22 638,76 654,126 626,184 644,236"/>'
+            f'<polyline points="292,155 344,132 390,158 438,128 490,152"/>'
+            f'</g>'
+            # Correntes pesadas com espetos
+            f'<g class="chain-sway" stroke="#261410" stroke-width="4" fill="none">'
+            f'<path d="M232,0 L232,148"/><path d="M548,0 L548,148"/>'
+            f'</g>'
+            f'{embers}'
+        )
+
+    else:
+        # ANDAR 5: Pináculo do Eclipse — catedral destruída, Eclipse Total e Trono do Rei Eterno
+        embers = "".join(
+            f'<circle cx="{ex}" cy="{ey}" r="2.5" fill="#ff1e42" class="ember-rise" style="animation-delay:{d}s"/>'
+            for ex, ey, d in ((140, 225, 0.2), (245, 218, 0.9), (335, 226, 1.4), (445, 220, 0.5), (540, 224, 1.2), (650, 216, 1.8))
+        )
+        centerpiece = (
+            # Céu aberto atrás dos pilares quebrados revelando o Eclipse
+            f'<path d="M245,236 L245,42 Q390,-10 535,42 L535,236 Z" fill="#18000c" stroke="#050408" stroke-width="4"/>'
+            f'<circle cx="390" cy="88" r="56" fill="#ff0a37" opacity="0.78" class="glow-pulse"/>'
+            f'<circle cx="390" cy="88" r="46" fill="#050106" stroke="#ff5c7a" stroke-width="3"/>'
+            # Círculo rúnico amaldiçoado atrás do trono
+            f'<circle cx="390" cy="148" r="64" fill="none" stroke="#ff1e42" stroke-width="1.8" stroke-dasharray="8 6" opacity="0.5"/>'
+            # Silhueta do Trono de Obsidiana no fundo
+            f'<polygon points="346,236 352,138 368,158 378,118 390,148 402,118 412,158 428,138 434,236" '
+            f'fill="#09030c" stroke="#ff1e42" stroke-width="2"/>'
+            f'<polyline points="315,24 342,84 326,102 356,162" fill="none" stroke="#ff4769" stroke-width="2.6" class="window-flash"/>'
+            f'<polyline points="468,18 440,78 456,96 424,158" fill="none" stroke="#ff4769" stroke-width="2.6" class="window-flash" style="animation-delay:1.4s"/>'
+            f'{embers}'
+        )
+
+    # Piso de pedra do salão em perspectiva
+    floor_tiles = (
+        f'<rect x="0" y="236" width="780" height="50" fill="url(#castle-floor)"/>'
+        f'<g stroke="{t["floor_accent"]}" stroke-width="1.2" opacity="0.22">'
+        f'<line x1="390" y1="236" x2="390" y2="286"/>'
+        f'<line x1="295" y1="236" x2="210" y2="286"/><line x1="485" y1="236" x2="570" y2="286"/>'
+        f'<line x1="200" y1="236" x2="40" y2="286"/><line x1="580" y1="236" x2="740" y2="286"/>'
+        f'<line x1="0" y1="258" x2="780" y2="258"/>'
+        f'</g>'
+    )
+
+    return (
+        f'<svg viewBox="0 0 780 286" preserveAspectRatio="xMidYMid slice" class="interior-bg">'
+        f'<defs>'
+        f'<linearGradient id="castle-wall" x1="0%" y1="0%" x2="0%" y2="100%">'
+        f'<stop offset="0%" stop-color="{t["wall_top"]}"/>'
+        f'<stop offset="100%" stop-color="{t["wall_bot"]}"/>'
+        f'</linearGradient>'
+        f'<linearGradient id="castle-floor" x1="0%" y1="0%" x2="0%" y2="100%">'
+        f'<stop offset="0%" stop-color="#191020"/>'
+        f'<stop offset="100%" stop-color="#050308"/>'
+        f'</linearGradient>'
+        f'<radialGradient id="torch-halo-g" cx="50%" cy="50%" r="50%">'
+        f'<stop offset="0%" stop-color="{t["torch_halo"]}"/>'
+        f'<stop offset="100%" stop-color="rgba(0,0,0,0)"/>'
+        f'</radialGradient>'
+        f'<pattern id="stone-bricks" width="52" height="24" patternUnits="userSpaceOnUse">'
+        f'<path d="M0,0 L52,0 M0,12 L52,12 M26,0 L26,12 M0,12 L0,24 M52,12 L52,24" '
+        f'stroke="{t["brick_line"]}" stroke-width="1.2" fill="none"/>'
+        f'</pattern>'
+        f'</defs>'
+        f'{base_arch}{centerpiece}{torches}{floor_tiles}'
+        f'</svg>'
+    )
+
+
+# ============================================================
+# ARENA ANIME + INTERIOR DO CASTELO + ENGINE DE SFX DE LUTA
 # ============================================================
 ARENA_TEMPLATE = r"""<!DOCTYPE html>
 <html><head><meta charset="UTF-8">
@@ -1656,38 +2187,57 @@ body { background: transparent; overflow: hidden; font-family: 'Rajdhani', sans-
 
 .arena {
   position: relative; height: 286px; overflow: hidden;
-  background: radial-gradient(circle at 50% 24%, #42081b 0%, #160718 48%, #07040b 100%);
-  border: 2.5px solid #050408; outline: 2px solid rgba(255, 30, 66, .58);
+  background: #07040b;
+  border: 2.5px solid #050408; outline: 2px solid __FLOOR_ACCENT__;
   box-shadow: inset 0 0 65px rgba(0,0,0,.92);
 }
 
+.interior-bg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 1;
+}
+
 .screentone {
-  position: absolute; inset: 0; pointer-events: none; z-index: 1;
-  background-image: radial-gradient(rgba(255,255,255,.075) 1px, transparent 1px);
+  position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  background-image: radial-gradient(rgba(255,255,255,.055) 1px, transparent 1px);
   background-size: 6px 6px;
 }
-.blood-moon {
-  position: absolute; top: 34px; left: 50%; transform: translateX(-50%);
-  width: 98px; height: 98px; border-radius: 50%; z-index: 1;
-  background: radial-gradient(circle at 38% 36%, #ff6b81, #c90f2e 55%, #5c0010 100%);
-  box-shadow: 0 0 42px rgba(255, 30, 66, .6), 0 0 90px rgba(255, 30, 66, .28);
-  opacity: .88;
-}
-.pillar {
-  position: absolute; bottom: 52px; width: 22px; height: 162px;
-  background: linear-gradient(90deg, #06030a, #170d20, #06030a);
-  opacity: .65; z-index: 1;
-}
-.p-l { left: 5%; } .p-r { right: 5%; }
 
 .floor-line {
-  position: absolute; bottom: 52px; left: 0; right: 0; height: 3px; z-index: 2;
-  background: linear-gradient(90deg, transparent, #ff1e42, #f5c542, #ff1e42, transparent);
+  position: absolute; bottom: 50px; left: 0; right: 0; height: 3px; z-index: 3;
+  background: linear-gradient(90deg, transparent, __FLOOR_ACCENT__, #f5c542, __FLOOR_ACCENT__, transparent);
 }
-.floor-grad {
-  position: absolute; bottom: 0; left: 0; right: 0; height: 52px; z-index: 2;
-  background: linear-gradient(180deg, #120818 0%, #050308 100%);
+
+/* Animações do cenário interno do castelo */
+@keyframes torch-flicker {
+  0%, 100% { opacity: 0.92; transform: scale(1); }
+  40%      { opacity: 0.72; transform: scale(0.95); }
+  70%      { opacity: 1.00; transform: scale(1.06); }
 }
+@keyframes chain-sway {
+  0%, 100% { transform: rotate(-1.5deg); }
+  50%      { transform: rotate(1.5deg); }
+}
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.65; }
+  50%      { opacity: 1; }
+}
+@keyframes window-flash {
+  0%, 82%, 100% { opacity: 0; }
+  85%           { opacity: 0.95; }
+  88%           { opacity: 0.15; }
+  91%           { opacity: 1; }
+}
+@keyframes ember-rise {
+  0%   { transform: translateY(0) scale(1); opacity: 0.9; }
+  100% { transform: translateY(-130px) scale(0.3); opacity: 0; }
+}
+.torch-flicker { transform-box: fill-box; transform-origin: bottom center; animation: torch-flicker 1.3s ease-in-out infinite; }
+.chain-sway    { transform-origin: top center; animation: chain-sway 4.5s ease-in-out infinite; }
+.glow-pulse    { animation: glow-pulse 2.4s ease-in-out infinite; }
+.window-flash  { animation: window-flash 5.2s ease-in-out infinite; }
+.ember-rise    { animation: ember-rise 3.4s linear infinite; }
+
 .danger-vignette {
   position: absolute; inset: 0; pointer-events: none; z-index: 14;
   box-shadow: inset 0 0 58px rgba(255, 20, 50, .75);
@@ -1739,11 +2289,11 @@ body { background: transparent; overflow: hidden; font-family: 'Rajdhani', sans-
 
 .vs-mark {
   font-family: 'Cinzel Decorative', serif; font-weight: 900; font-size: 13px;
-  color: rgba(255, 228, 132, .55); padding-top: 8px; text-shadow: 2px 2px 0 #000;
+  color: rgba(255, 228, 132, .65); padding-top: 8px; text-shadow: 2px 2px 0 #000;
 }
 
 .char-wrap {
-  position: absolute; bottom: 48px; width: 136px; height: 148px; z-index: 6;
+  position: absolute; bottom: 46px; width: 136px; height: 148px; z-index: 6;
   display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
 }
 .hero-wrap  { left: 9%; }
@@ -1900,10 +2450,8 @@ body { background: transparent; overflow: hidden; font-family: 'Rajdhani', sans-
 </svg>
 
 <div class="arena __ARENA_CLASSES__">
+  __INTERIOR_SVG__
   <div class="screentone"></div>
-  <div class="blood-moon"></div>
-  <div class="pillar p-l"></div>
-  <div class="pillar p-r"></div>
   <div class="speedlines"></div>
   __DANGER_HTML__
 
@@ -1936,7 +2484,6 @@ body { background: transparent; overflow: hidden; font-family: 'Rajdhani', sans-
   __CUTIN_HTML__
 
   <div class="floor-line"></div>
-  <div class="floor-grad"></div>
 </div>
 
 <script>
@@ -2080,6 +2627,8 @@ def _build_vfx_svg(vfx_type: str, accent: str) -> str:
 def render_arena(enemy):
     ss = st.session_state
     c = CLASSES[ss.hero_class]
+    fl = max(1, min(5, ss.floor))
+    t = FLOOR_THEMES[fl]
     display_enemy = enemy or ss.get('dying_enemy')
 
     hero_cur_pct  = max(0.0, min(100.0, (ss.hp / ss.max_hp) * 100))
@@ -2135,6 +2684,7 @@ def render_arena(enemy):
         arena_classes.append("vfx-ult")
 
     vfx_html = _build_vfx_svg(vfx_type, c["color"])
+    interior_svg = _build_castle_interior_svg(fl, t)
     jp_sfx = ss.get('arena_jp_sfx', '')
     jp_sfx_html = f'<div class="jp-sfx">{jp_sfx}</div>' if jp_sfx else ""
 
@@ -2157,6 +2707,8 @@ def render_arena(enemy):
 
     html = (ARENA_TEMPLATE
         .replace("__ARENA_CLASSES__", " ".join(x for x in arena_classes if x))
+        .replace("__FLOOR_ACCENT__", t["floor_accent"])
+        .replace("__INTERIOR_SVG__", interior_svg)
         .replace("__HERO_AURA__", c["color"])
         .replace("__HERO_COLOR__", c["color"])
         .replace("__HERO_NAME__", ss.hero_class)
@@ -2199,7 +2751,7 @@ def render_arena(enemy):
 
 
 # ============================================================
-# TELAS: MENU (SELEÇÃO + RANKING + ESTATÍSTICAS)
+# TELAS: MENU (SEM CENÁRIO LATERAL — APENAS NOS NÍVEIS)
 # ============================================================
 def render_ranking_and_stats():
     summary, per_class = get_global_stats()
@@ -2287,7 +2839,7 @@ def render_ranking_and_stats():
 
 def render_menu():
     st.markdown("<div class='castle-title'>Dark Castle</div>", unsafe_allow_html=True)
-    st.markdown("<div class='castle-jp'>黒城覚醒 · ASCENSÃO v4.0</div>", unsafe_allow_html=True)
+    st.markdown("<div class='castle-jp'>黒城覚醒 · ASCENSÃO v5.0</div>", unsafe_allow_html=True)
     render_audio_bar()
 
     tab_play, tab_rank = st.tabs(["⚔️ ESCOLHER LUTADOR", "🏆 RANKING & ESTATÍSTICAS"])
@@ -2683,8 +3235,18 @@ def render_log():
 
 def render_game():
     ss = st.session_state
+    fl = max(1, min(5, ss.floor))
+    zone_name = FLOOR_THEMES[fl]["zone"]
+    render_side_scenery(fl)
     render_audio_bar()
-    st.markdown(f'<div class="floor-wrapper"><div class="floor-badge"><span>⚔️ ANDAR {ss.floor}</span><span class="floor-jp-tag">第{ss.floor}階層</span></div></div>', unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="floor-wrapper">'
+        f'<div class="floor-badge"><span>⚔️ ANDAR {ss.floor}</span>'
+        f'<span class="floor-jp-tag">第{ss.floor}階層</span></div>'
+        f'<div class="floor-zone-sub">{zone_name}</div>'
+        f'</div>',
+        unsafe_allow_html=True
+    )
     render_hero_panel()
     tab_c, tab_i, tab_m = st.tabs(["⚔️ COMBATE", "🎒 MOCHILA", "🛒 MERCADO"])
     with tab_c: render_combat()
