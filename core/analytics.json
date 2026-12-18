@@ -1,19 +1,19 @@
 {
   "summary": {
-    "total_runs": 4,
-    "victories": 3,
+    "total_runs": 5,
+    "victories": 4,
     "defeats": 1,
-    "all_kills": 64,
-    "best_score": 48.0,
-    "best_raw": 48
+    "all_kills": 82,
+    "best_score": 43.0,
+    "best_raw": 43
   },
   "per_class": {
     "Berserker": {
       "hero_class": "Berserker",
-      "runs": 2,
-      "wins": 2,
-      "best_hits": 48,
-      "best_adj": 48.0
+      "runs": 3,
+      "wins": 3,
+      "best_hits": 43,
+      "best_adj": 43.0
     },
     "Assassino": {
       "hero_class": "Assassino",
@@ -31,6 +31,18 @@
     }
   },
   "recent_runs": [
+    {
+      "player_name": "SDX",
+      "hero_class": "Berserker",
+      "result": "victory",
+      "floor_reached": 5,
+      "hits_used": 43,
+      "adjusted_hits": 43.0,
+      "total_kills": 18,
+      "gold_earned": 2659,
+      "relics_count": 4,
+      "created_at": "18/12/2026 15:15"
+    },
     {
       "player_name": "SDX",
       "hero_class": "Guerreiro",
