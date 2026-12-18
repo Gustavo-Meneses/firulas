@@ -476,7 +476,7 @@ ANIM_ENEMY_DEATH = "anim-enemy-death"
 
 
 # ============================================================
-# MÚSICA TEMA CONTÍNUA (PERSISTE ENTRE RERUNS VIA window.parent)
+# MÚSICA TEMA CONTÍNUA (INJETADA NO window.parent.document.head)
 # ============================================================
 BGM_BAR_HTML = r"""<!DOCTYPE html>
 <html><head><meta charset="UTF-8">
@@ -521,15 +521,15 @@ input[type=range] { width: 72px; accent-color: #ff1e42; cursor: pointer; }
   </div>
 </div>
 
-<script>
-const TARGET_MODE = "__BGM_MODE__";
-const HOST = (() => {
-  try { window.parent.__dcProbe = 1; return window.parent; }
-  catch (e) { return window; }
-})();
+<!-- Motor musical isolado: injetado no window.parent para sobreviver aos reruns -->
+<script type="text/plain" id="bgm-engine-src">
+(function() {
+  if (window.__DC_BGM && window.__DC_BGM.stop) {
+    try { window.__DC_BGM.stop(); } catch (e) {}
+  }
+  if (window.__DC_BGM_V2) return;
 
-if (!HOST.__DC_BGM) {
-  HOST.__DC_BGM = {
+  window.__DC_BGM_V2 = {
     ctx: null,
     master: null,
     noiseBuf: null,
@@ -543,7 +543,7 @@ if (!HOST.__DC_BGM) {
 
     ensureCtx() {
       if (!this.ctx) {
-        const AC = HOST.AudioContext || HOST.webkitAudioContext || window.AudioContext || window.webkitAudioContext;
+        const AC = window.AudioContext || window.webkitAudioContext;
         this.ctx = new AC();
         this.master = this.ctx.createGain();
         this.master.gain.value = this.volume * 0.32;
@@ -607,6 +607,7 @@ if (!HOST.__DC_BGM) {
 
     tick() {
       if (!this.playing || !this.ctx) return;
+      if (this.ctx.state === 'suspended') this.ctx.resume();
       const t = this.ctx.currentTime + 0.02;
       const s = this.step % 32;
       const m = this.mode;
@@ -654,9 +655,9 @@ if (!HOST.__DC_BGM) {
     },
 
     restartLoop() {
-      if (this.timer) clearInterval(this.timer);
+      if (this.timer) { window.clearInterval(this.timer); this.timer = null; }
       if (!this.playing) return;
-      this.timer = setInterval(() => this.tick(), this.stepMs());
+      this.timer = window.setInterval(() => this.tick(), this.stepMs());
     },
 
     setMode(newMode) {
@@ -682,12 +683,36 @@ if (!HOST.__DC_BGM) {
 
     stop() {
       this.playing = false;
-      if (this.timer) { clearInterval(this.timer); this.timer = null; }
+      if (this.timer) { window.clearInterval(this.timer); this.timer = null; }
     }
   };
+})();
+</script>
+
+<script>
+const TARGET_MODE = "__BGM_MODE__";
+const engineSrc = document.getElementById('bgm-engine-src').textContent;
+
+let HOST = window;
+try {
+  if (window.parent && window.parent.document && window.parent.document.head) {
+    HOST = window.parent;
+    if (!HOST.__DC_BGM_V2) {
+      const s = HOST.document.createElement('script');
+      s.id = 'dc-bgm-engine-v2';
+      s.textContent = engineSrc;
+      HOST.document.head.appendChild(s);
+    }
+  }
+} catch (e) {
+  HOST = window;
 }
 
-const BGM = HOST.__DC_BGM;
+if (!HOST.__DC_BGM_V2) {
+  (new Function(engineSrc))();
+}
+
+const BGM = HOST.__DC_BGM_V2;
 const bgmBtn = document.getElementById('bgmBtn');
 const sfxBtn = document.getElementById('sfxBtn');
 const volSlider = document.getElementById('volSlider');
@@ -696,6 +721,10 @@ const savedVol = parseInt(localStorage.getItem('dc_bgm_vol') || '45', 10);
 volSlider.value = savedVol;
 BGM.setVolume(savedVol / 100);
 BGM.setMode(TARGET_MODE);
+
+if (localStorage.getItem('dc_bgm') === '1' && !BGM.playing) {
+  try { BGM.start(); } catch (e) {}
+}
 
 function syncUI() {
   if (BGM.playing) {
