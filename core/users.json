@@ -33,6 +33,23 @@
         }
       },
       "last_played": "18/12/2026 03:29"
+    },
+    "sdx": {
+      "display_name": "SDX",
+      "total_runs": 1,
+      "victories": 1,
+      "total_kills": 18,
+      "best_by_class": {
+        "Guerreiro": {
+          "hits_used": 59,
+          "adjusted_hits": 48.4,
+          "total_kills": 18,
+          "gold_earned": 2725,
+          "relics_count": 4,
+          "created_at": "18/12/2026 03:45"
+        }
+      },
+      "last_played": "18/12/2026 03:45"
     }
   }
 }
