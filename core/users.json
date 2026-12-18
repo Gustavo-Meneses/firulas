@@ -36,9 +36,9 @@
     },
     "sdx": {
       "display_name": "SDX",
-      "total_runs": 1,
-      "victories": 1,
-      "total_kills": 18,
+      "total_runs": 2,
+      "victories": 2,
+      "total_kills": 36,
       "best_by_class": {
         "Guerreiro": {
           "hits_used": 59,
@@ -47,9 +47,17 @@
           "gold_earned": 2725,
           "relics_count": 4,
           "created_at": "18/12/2026 03:45"
+        },
+        "Berserker": {
+          "hits_used": 43,
+          "adjusted_hits": 43.0,
+          "total_kills": 18,
+          "gold_earned": 2659,
+          "relics_count": 4,
+          "created_at": "18/12/2026 15:15"
         }
       },
-      "last_played": "18/12/2026 03:45"
+      "last_played": "18/12/2026 15:15"
     }
   }
 }
