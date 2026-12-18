@@ -1,19 +1,19 @@
 {
   "summary": {
-    "total_runs": 2,
-    "victories": 1,
+    "total_runs": 3,
+    "victories": 2,
     "defeats": 1,
-    "all_kills": 28,
-    "best_score": 54.0,
-    "best_raw": 54
+    "all_kills": 46,
+    "best_score": 48.0,
+    "best_raw": 48
   },
   "per_class": {
     "Berserker": {
       "hero_class": "Berserker",
-      "runs": 1,
-      "wins": 1,
-      "best_hits": 54,
-      "best_adj": 54.0
+      "runs": 2,
+      "wins": 2,
+      "best_hits": 48,
+      "best_adj": 48.0
     },
     "Assassino": {
       "hero_class": "Assassino",
@@ -24,6 +24,18 @@
     }
   },
   "recent_runs": [
+    {
+      "player_name": "Lutador Anônimo",
+      "hero_class": "Berserker",
+      "result": "victory",
+      "floor_reached": 5,
+      "hits_used": 48,
+      "adjusted_hits": 48.0,
+      "total_kills": 18,
+      "gold_earned": 2576,
+      "relics_count": 4,
+      "created_at": "18/12/2026 03:29"
+    },
     {
       "player_name": "Lutador Anônimo",
       "hero_class": "Assassino",
