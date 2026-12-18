@@ -1,9 +1,9 @@
 {
   "summary": {
-    "total_runs": 3,
-    "victories": 2,
+    "total_runs": 4,
+    "victories": 3,
     "defeats": 1,
-    "all_kills": 46,
+    "all_kills": 64,
     "best_score": 48.0,
     "best_raw": 48
   },
@@ -21,9 +21,28 @@
       "wins": 0,
       "best_hits": null,
       "best_adj": null
+    },
+    "Guerreiro": {
+      "hero_class": "Guerreiro",
+      "runs": 1,
+      "wins": 1,
+      "best_hits": 59,
+      "best_adj": 48.4
     }
   },
   "recent_runs": [
+    {
+      "player_name": "SDX",
+      "hero_class": "Guerreiro",
+      "result": "victory",
+      "floor_reached": 5,
+      "hits_used": 59,
+      "adjusted_hits": 48.4,
+      "total_kills": 18,
+      "gold_earned": 2725,
+      "relics_count": 4,
+      "created_at": "18/12/2026 03:45"
+    },
     {
       "player_name": "Lutador Anônimo",
       "hero_class": "Berserker",
